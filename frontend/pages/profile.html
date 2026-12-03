@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Your profile | College Placement Portal</title>
+<link rel="stylesheet" href="../css/dashboard.css"><link rel="stylesheet" href="../css/admin.css"><link rel="stylesheet" href="../css/portal.css">
+<script defer src="../js/api.js"></script><script defer src="../js/auth-guard.js"></script><script defer src="../js/portal.js"></script><script defer src="../js/profile.js"></script><link rel="stylesheet" href="../css/ui.css"><script src="../js/ui.js"></script></head>
+<body class="dashboard-page" data-role="user">    <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
+        <!-- Brand -->
+        <div class="sidebar-brand">
+            <a href="index.html" class="sidebar-brand-link">
+                <img src="../assets/images/university-logo.jpg" alt="University Logo" class="sidebar-logo-img">
+                <div class="sidebar-brand-text">
+                    <span class="sidebar-brand-name">Doon University</span>
+                    <span class="sidebar-brand-sub">Placement Portal</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="sidebar-nav" aria-label="Main navigation"><a href="dashboard.html" class="sidebar-link " >Dashboard</a><a href="dashboard.html#browse" class="sidebar-link " >Browse jobs</a><a href="applications.html" class="sidebar-link " >Applications</a><a href="profile.html" class="sidebar-link active" aria-current="page">Profile</a></nav><button class="portal-button secondary sidebar-logout" type="button" data-logout>Sign out</button>
+
+        <!-- User Section (bottom) -->
+        <div class="sidebar-user">
+            <a href="profile.html" class="sidebar-user-link">
+                <div class="sidebar-user-avatar" aria-hidden="true"></div>
+                <div class="sidebar-user-info">
+                    <span class="sidebar-user-name"></span>
+                    <span class="sidebar-user-role">Student</span>
+                </div>
+            </a>
+
+        </div>
+    </aside>
+
+    <!-- ============ MOBILE TOPBAR ============ -->
+    <header class="mobile-topbar" id="mobileTopbar">
+        <a href="index.html" class="mobile-brand">
+            <img src="../assets/images/university-logo.jpg" alt="University Logo" class="mobile-logo-img">
+            <span class="mobile-brand-name">Placement Portal</span>
+        </a>
+        <div class="mobile-topbar-right">
+            <a href="profile.html" class="mobile-user-avatar" aria-label="Profile"></a>
+            <button class="mobile-menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false" id="mobileMenuBtn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+
+<main class="main-content"><div class="main-inner"><div id="portalMessage" class="portal-message" role="status" aria-live="polite">Loading...</div><header class="portal-heading"><span class="portal-eyebrow">Student workspace</span><h1>Your profile</h1><p id="profileIdentity"></p><p>Department, course, graduation year, Student Roll No. and Student ID are required to apply. Other details are optional.</p></header><section class="portal-card"><form id="profileForm" class="portal-form"></form></section><section class="portal-card"><h2>Session management</h2><p>Sign out of your sessions across all devices.</p><button id="logoutAll" class="portal-button secondary">Sign out everywhere</button></section></div></main></body></html>

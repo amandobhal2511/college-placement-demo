@@ -1,0 +1,13 @@
+.git
+**/.env
+**/.env.*
+!**/.env.example
+.local-test
+test-results
+backend/private
+backend/backups
+backend/catalogue.json
+backend/tests
+**/*.dump
+**/*.backup
+**/*.log

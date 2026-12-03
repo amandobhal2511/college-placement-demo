@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Apply | College Placement Portal</title>
+<link rel="stylesheet" href="../css/dashboard.css"><link rel="stylesheet" href="../css/admin.css"><link rel="stylesheet" href="../css/portal.css">
+<script defer src="../js/api.js"></script><script defer src="../js/auth-guard.js"></script><script defer src="../js/portal.js"></script><script defer src="../js/apply.js"></script><link rel="stylesheet" href="../css/ui.css"><script src="../js/ui.js"></script></head>
+<body class="dashboard-page" data-role="user">    <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
+        <!-- Brand -->
+        <div class="sidebar-brand">
+            <a href="index.html" class="sidebar-brand-link">
+                <img src="../assets/images/university-logo.jpg" alt="University Logo" class="sidebar-logo-img">
+                <div class="sidebar-brand-text">
+                    <span class="sidebar-brand-name">Doon University</span>
+                    <span class="sidebar-brand-sub">Placement Portal</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="sidebar-nav" aria-label="Main navigation"><a href="dashboard.html" class="sidebar-link " >Dashboard</a><a href="dashboard.html#browse" class="sidebar-link " >Browse jobs</a><a href="applications.html" class="sidebar-link " >Applications</a><a href="profile.html" class="sidebar-link " >Profile</a></nav><button class="portal-button secondary sidebar-logout" type="button" data-logout>Sign out</button>
+
+        <!-- User Section (bottom) -->
+        <div class="sidebar-user">
+            <a href="profile.html" class="sidebar-user-link">
+                <div class="sidebar-user-avatar" aria-hidden="true"></div>
+                <div class="sidebar-user-info">
+                    <span class="sidebar-user-name"></span>
+                    <span class="sidebar-user-role">Student</span>
+                </div>
+            </a>
+
+        </div>
+    </aside>
+
+    <!-- ============ MOBILE TOPBAR ============ -->
+    <header class="mobile-topbar" id="mobileTopbar">
+        <a href="index.html" class="mobile-brand">
+            <img src="../assets/images/university-logo.jpg" alt="University Logo" class="mobile-logo-img">
+            <span class="mobile-brand-name">Placement Portal</span>
+        </a>
+        <div class="mobile-topbar-right">
+            <a href="profile.html" class="mobile-user-avatar" aria-label="Profile"></a>
+            <button class="mobile-menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false" id="mobileMenuBtn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+
+<main class="main-content"><div class="main-inner"><div id="portalMessage" class="portal-message" role="status" aria-live="polite">Loading...</div><header class="portal-heading"><a id="jobBackLink" href="dashboard.html">Back to job</a><p id="applyCompany" class="portal-eyebrow"></p><h1 id="applyJobTitle">Apply for this opportunity</h1></header><section class="portal-card"><div class="portal-row"><h2>Your saved profile</h2><a id="editProfile" class="portal-button secondary" href="profile.html">Edit Profile</a></div><p class="portal-meta">These details come from your saved profile. A copy will be included with this application.</p><div id="savedProfile"></div></section><form id="applicationForm" class="portal-form"><section class="portal-card"><h2>Application questions</h2><div id="extraQuestions" class="portal-form"></div></section><section class="portal-card portal-form"><h2>Resume and cover letter</h2><label class="portal-field">PDF resume (required)<input id="resume" name="resume" type="file" accept="application/pdf,.pdf" required aria-describedby="resumeHelp resumeFilename"></label><p id="resumeHelp" class="portal-meta">One PDF, maximum 5 MB. You can choose another file before submitting.</p><p id="resumeFilename" role="status">No file selected.</p><label class="portal-field">Cover letter (optional)<textarea id="coverLetter" maxlength="10000"></textarea></label><div><button id="submitApplication" class="portal-button" type="submit">Submit application</button></div></section></form></div></main></body></html>

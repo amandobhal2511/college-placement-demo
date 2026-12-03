@@ -1,0 +1,41 @@
+document.addEventListener('DOMContentLoaded', () => {
+    // In a real application, the profile completion would be fetched from the backend API.
+    // For this prototype, we can simulate the state.
+
+    const profileCompletion = 75; // Placeholder percentage
+    const isComplete = profileCompletion === 100;
+
+    const completionPercentageEls = document.querySelectorAll('.completion-percentage');
+    const progressFill = document.querySelector('.progress-fill');
+    const completionText = document.querySelector('.completion-text p');
+    const completionHeading = document.querySelector('.completion-text h3');
+    const completeProfileBtn = document.querySelector('.btn-primary[href="profile.html"]');
+
+    if (completionPercentageEls.length > 0 && progressFill) {
+        // Update percentage text
+        completionPercentageEls.forEach(el => {
+            el.textContent = `${profileCompletion}%`;
+        });
+
+        // Update progress bar
+        progressFill.style.width = `${profileCompletion}%`;
+
+        if (isComplete) {
+            completionHeading.textContent = 'Profile Complete';
+            completionText.textContent = 'Your profile is fully completed. You can now apply for placement opportunities.';
+            if (completeProfileBtn) {
+                completeProfileBtn.textContent = 'View Profile';
+            }
+        } else {
+            // Keep default prototype text for incomplete profile
+        }
+    }
+
+    // Notification button click handler
+    const notificationBtn = document.querySelector('.notification-btn');
+    if (notificationBtn) {
+        notificationBtn.addEventListener('click', () => {
+            alert('Notifications panel will be implemented in a dedicated page later.');
+        });
+    }
+});

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | College Placement Portal</title>
+    <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/ui.css"><script src="../js/ui.js"></script></head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <img src="../assets/images/university-logo.jpg" alt="University Logo" class="login-logo">
+                <h1>Create Account</h1>
+                <p>Join the placement portal</p>
+            </div>
+
+            <form id="signupForm" class="login-form">
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" name="fullName" placeholder="Enter your full name" required autocomplete="name">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email" maxlength="254" aria-describedby="emailHelp">
+                    <!-- <p id="emailHelp" class="portal-meta">Use an email address you can access. Personal and university emails are both accepted.</p> -->
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="password" name="password" placeholder="Create a password" required autocomplete="new-password">
+                        <button type="button" class="password-toggle" data-target="password" aria-label="Toggle password visibility">
+                            <span class="toggle-text">Show</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <div class="password-wrapper">
+                        <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm your password" required autocomplete="new-password">
+                        <button type="button" class="password-toggle" data-target="confirmPassword" aria-label="Toggle password visibility">
+                            <span class="toggle-text">Show</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="passwordError" class="error-message" style="display: none; color: #B91C1C; font-size: 13px; font-weight: 500; margin-top: -16px; margin-bottom: 8px;">
+                    Passwords do not match
+                </div>
+
+                <button type="submit" class="login-submit">Create Account</button>
+            </form>
+
+            <div class="login-footer">
+                <p>Already have an account? <a href="login.html" class="signup-link">Sign in</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/signup.js"></script>
+</body>
+</html>

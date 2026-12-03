@@ -1,0 +1,573 @@
+/* ================================================================
+   ADMIN DASHBOARD — Placement Office
+   ================================================================
+   Styles layered on top of dashboard.css (tokens + shared sidebar /
+   topbar shell). Only admin-specific pieces live here so the student
+   and admin pages stay visually consistent.
+   ================================================================ */
+
+
+/* ----------------------------------------------------------------
+   SIDEBAR — section label + Create Job button
+   ---------------------------------------------------------------- */
+.nav-section-label {
+    display: block;
+    padding: 0 12px;
+    margin: 4px 0 10px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--dash-text-muted);
+}
+
+/* Light-greenish pill, mirrors the reference "Apply · Complete profile" */
+.btn-create-sidebar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 18px;
+    padding: 11px 16px;
+    border: none;
+    border-radius: var(--dash-radius-sm);
+    background: var(--dash-primary-softer);
+    color: var(--dash-primary-dark);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--dash-transition), color var(--dash-transition);
+}
+
+.btn-create-sidebar:hover {
+    background: #CCEAE2;
+    color: #0B4F49;
+}
+
+.btn-create-sidebar svg {
+    flex-shrink: 0;
+}
+
+
+/* ----------------------------------------------------------------
+   GREETING
+   ---------------------------------------------------------------- */
+.admin-head {
+    margin-bottom: 26px;
+}
+
+.admin-eyebrow {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--dash-text-secondary);
+}
+
+.admin-title {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.5px;
+    color: var(--dash-text);
+}
+
+.admin-sub {
+    margin: 7px 0 0;
+    font-size: 13.5px;
+    color: var(--dash-text-secondary);
+    line-height: 1.5;
+}
+
+
+/* ----------------------------------------------------------------
+   STATS — label on top, value below, no icons
+   ---------------------------------------------------------------- */
+.admin-stats {
+    margin-bottom: 30px;
+}
+
+.admin-stats .stat-card {
+    display: flex;
+    flex-direction: column;
+    padding: 17px 20px 20px;
+}
+
+.admin-stats .stat-label {
+    display: block;
+    margin-bottom: 16px;
+}
+
+
+/* ----------------------------------------------------------------
+   SECTION HEADER
+   ---------------------------------------------------------------- */
+.admin-section-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 18px;
+}
+
+.admin-section-eyebrow {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--dash-primary);
+}
+
+.admin-section-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--dash-text);
+}
+
+.admin-section-sub {
+    margin: 7px 0 0;
+    font-size: 13px;
+    color: var(--dash-text-secondary);
+    line-height: 1.5;
+}
+
+/* Light-greenish Create Job button in the section header */
+.btn-create-sm {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+    padding: 9px 15px;
+    border: none;
+    border-radius: var(--dash-radius-sm);
+    background: var(--dash-primary-softer);
+    color: var(--dash-primary-dark);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: var(--dash-shadow-sm);
+    transition: background var(--dash-transition), color var(--dash-transition);
+}
+
+.btn-create-sm:hover {
+    background: #CCEAE2;
+    color: #0B4F49;
+}
+
+.btn-create-sm svg {
+    flex-shrink: 0;
+}
+
+
+/* ----------------------------------------------------------------
+   JOB CARDS
+   ---------------------------------------------------------------- */
+.job-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.job-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--dash-white);
+    border: 1px solid var(--dash-border-card);
+    border-radius: 14px;
+    box-shadow: var(--dash-shadow-card);
+    padding: 20px 22px 18px;
+    transition: box-shadow var(--dash-transition), opacity 220ms ease, transform 220ms ease;
+}
+
+.job-card:hover {
+    box-shadow: 0 4px 12px rgba(18, 48, 45, 0.07);
+}
+
+/* While the delete animation plays the card content recedes */
+.job-card.is-deleting {
+    pointer-events: none;
+}
+
+.job-card.is-deleting .job-top,
+.job-card.is-deleting .job-meta,
+.job-card.is-deleting .job-actions {
+    opacity: 0.12;
+    transition: opacity 200ms ease;
+}
+
+/* Collapse once the animation has finished */
+.job-card.is-removing {
+    opacity: 0;
+    transform: scale(0.96);
+    pointer-events: none;
+}
+
+/* Head: logo tile + role/company, Active pill pinned top-right */
+.job-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+}
+
+.job-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: var(--dash-primary-soft);
+    color: var(--dash-primary-dark);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.job-info {
+    min-width: 0;
+    padding-top: 2px;
+}
+
+.job-role {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    color: var(--dash-text);
+}
+
+.job-company {
+    display: block;
+    margin-top: 3px;
+    font-size: 13px;
+    color: var(--dash-text-secondary);
+}
+
+.pill-active {
+    margin-left: auto;
+    flex-shrink: 0;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: #DCF3E4;
+    color: #16794A;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+/* Meta row */
+.job-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin: 18px 0 0;
+    font-size: 12.5px;
+    color: var(--dash-meta-text);
+}
+
+.job-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.job-meta-item svg {
+    color: var(--dash-text-muted);
+    flex-shrink: 0;
+}
+
+/* Divider above the action row */
+.job-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--dash-border-soft);
+}
+
+
+/* ----------------------------------------------------------------
+   CARD ACTIONS
+   ---------------------------------------------------------------- */
+.btn-outline,
+.btn-open,
+.btn-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border-radius: var(--dash-radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--dash-transition), color var(--dash-transition), border-color var(--dash-transition);
+}
+
+/* Edit Details — plain outline */
+.btn-outline {
+    background: var(--dash-white);
+    border: 1px solid var(--dash-border-card);
+    color: var(--dash-text);
+}
+
+.btn-outline:hover {
+    border-color: var(--dash-border);
+    background: #FAFCFD;
+}
+
+/* Open — light greenish, matching the reference pill */
+.btn-open {
+    border: none;
+    background: var(--dash-primary-softer);
+    color: var(--dash-primary-dark);
+}
+
+.btn-open:hover {
+    background: #CCEAE2;
+    color: #0B4F49;
+}
+
+/* Delete — soft red */
+.btn-delete {
+    border: none;
+    background: #FDECEC;
+    color: #B42318;
+}
+
+.btn-delete:hover {
+    background: #F9D8D6;
+    color: #912018;
+}
+
+.btn-delete svg {
+    flex-shrink: 0;
+}
+
+/* Solid destructive action — used by the delete confirmation dialog */
+.btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 17px;
+    border: none;
+    border-radius: var(--dash-radius-sm);
+    background: #B42318;
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--dash-transition);
+}
+
+.btn-danger:hover {
+    background: #912018;
+}
+
+
+/* ----------------------------------------------------------------
+   DELETE ANIMATION (assets/animations/Delete.lottie)
+   ---------------------------------------------------------------- */
+.job-delete-anim {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.72);
+    z-index: 2;
+}
+
+.job-delete-anim dotlottie-wc {
+    width: 120px;
+    height: 120px;
+    display: block;
+}
+
+/* Stand-in shown if the Lottie player is unavailable (offline / blocked CDN) */
+.job-delete-fallback {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid var(--dash-primary-soft);
+    border-top-color: var(--dash-primary);
+    animation: job-delete-spin 700ms linear infinite;
+}
+
+@keyframes job-delete-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* ----------------------------------------------------------------
+   FOOTER NOTE
+   ---------------------------------------------------------------- */
+.admin-foot-note {
+    margin: 26px 0 0;
+    font-size: 12.5px;
+    color: var(--dash-text-secondary);
+}
+
+
+/* ----------------------------------------------------------------
+   DELETE CONFIRMATION DIALOG
+   ---------------------------------------------------------------- */
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.modal[hidden] {
+    display: none;
+}
+
+.modal-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(18, 48, 45, 0.38);
+}
+
+.modal-dialog {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    padding: 24px;
+    background: var(--dash-white);
+    border-radius: 14px;
+    box-shadow: 0 18px 48px rgba(18, 48, 45, 0.22);
+    animation: modal-in 160ms ease;
+}
+
+@keyframes modal-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+    }
+}
+
+.modal-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    color: var(--dash-text);
+}
+
+.modal-body {
+    margin: 9px 0 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--dash-text-secondary);
+}
+
+/* Names the exact posting being removed */
+.modal-target {
+    margin: 14px 0 0;
+    padding: 9px 12px;
+    border-radius: var(--dash-radius-sm);
+    background: var(--dash-bg);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dash-text);
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+
+/* ----------------------------------------------------------------
+   RESPONSIVE — TABLET (≤ 1024px)
+   ---------------------------------------------------------------- */
+@media (max-width: 1024px) {
+    .job-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* ----------------------------------------------------------------
+   RESPONSIVE — MOBILE (≤ 860px)
+   ---------------------------------------------------------------- */
+@media (max-width: 860px) {
+    .admin-section-head {
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .btn-create-sm {
+        align-self: flex-start;
+    }
+}
+
+
+/* ----------------------------------------------------------------
+   RESPONSIVE — SMALL MOBILE (≤ 560px)
+   ---------------------------------------------------------------- */
+@media (max-width: 560px) {
+    .admin-title {
+        font-size: 22px;
+    }
+
+    .job-card {
+        padding: 18px 16px 16px;
+    }
+
+    .job-actions {
+        gap: 8px;
+    }
+
+    .btn-outline,
+    .btn-open,
+    .btn-delete {
+        flex: 1;
+        padding: 9px 10px;
+    }
+
+    .modal-dialog {
+        padding: 20px;
+    }
+
+    /* Keep Cancel | Delete Job side by side, sharing the width */
+    .modal-actions .btn-outline,
+    .modal-actions .btn-danger {
+        flex: 1;
+    }
+}
+
+
+/* ----------------------------------------------------------------
+   ACCESSIBILITY — REDUCED MOTION
+   ---------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    .job-card:hover {
+        box-shadow: var(--dash-shadow-card);
+    }
+
+    .job-delete-fallback {
+        animation: none;
+    }
+
+    .modal-dialog {
+        animation: none;
+    }
+}

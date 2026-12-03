@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email | College Placement Portal</title>
+    <link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/ui.css"><script src="../js/ui.js"></script></head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <img src="../assets/images/university-logo.jpg" alt="University Logo" class="login-logo">
+                <h1>Verify Your Email</h1>
+                <p>We've sent a verification code to your email address.</p>
+                <div class="email-display">student***@university.edu</div>
+            </div>
+
+            <form id="verifyForm" class="login-form">
+                <div class="form-group">
+                    <label class="otp-label">Enter 6-digit verification code</label>
+                    <div class="otp-input-group">
+                        <input type="text" class="otp-field" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" required>
+                        <input type="text" class="otp-field" maxlength="1" inputmode="numeric" pattern="[0-9]*" required>
+                        <input type="text" class="otp-field" maxlength="1" inputmode="numeric" pattern="[0-9]*" required>
+                        <input type="text" class="otp-field" maxlength="1" inputmode="numeric" pattern="[0-9]*" required>
+                        <input type="text" class="otp-field" maxlength="1" inputmode="numeric" pattern="[0-9]*" required>
+                        <input type="text" class="otp-field" maxlength="1" inputmode="numeric" pattern="[0-9]*" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="login-submit">Verify Email</button>
+            </form>
+
+            <div class="resend-container">
+                <span id="timerText">Resend code in 00:60</span>
+                <a href="#" id="resendLink" class="signup-link" style="display: none;">Resend Code</a>
+            </div>
+
+            <div class="login-footer">
+                <p>Having trouble? <a href="login.html" class="signup-link">Back to Sign in</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/verify-email.js"></script>
+</body>
+</html>

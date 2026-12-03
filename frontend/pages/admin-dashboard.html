@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin dashboard | College Placement Portal</title>
+<link rel="stylesheet" href="../css/dashboard.css"><link rel="stylesheet" href="../css/admin.css"><link rel="stylesheet" href="../css/portal.css">
+<script defer src="../js/api.js"></script><script defer src="../js/auth-guard.js"></script><script defer src="../js/portal.js"></script><script defer src="../js/admin-dashboard.js"></script><link rel="stylesheet" href="../css/ui.css"><script src="../js/ui.js"></script></head>
+<body class="dashboard-page" data-role="admin">    <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
+        <!-- Brand -->
+        <div class="sidebar-brand">
+            <a href="index.html" class="sidebar-brand-link">
+                <img src="../assets/images/university-logo.jpg" alt="University Logo" class="sidebar-logo-img">
+                <div class="sidebar-brand-text">
+                    <span class="sidebar-brand-name">Doon University</span>
+                    <span class="sidebar-brand-sub">Placement Portal</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="sidebar-nav" aria-label="Main navigation"><a href="admin-dashboard.html" class="sidebar-link active" aria-current="page">Dashboard</a><a href="job-editor.html" class="sidebar-link " >Create job</a></nav><button class="portal-button secondary sidebar-logout" type="button" data-logout>Sign out</button>
+
+        <!-- User Section (bottom) -->
+        <div class="sidebar-user">
+            <a href="admin-dashboard.html" class="sidebar-user-link">
+                <div class="sidebar-user-avatar" aria-hidden="true"></div>
+                <div class="sidebar-user-info">
+                    <span class="sidebar-user-name"></span>
+                    <span class="sidebar-user-role">Placement office</span>
+                </div>
+            </a>
+
+        </div>
+    </aside>
+
+    <!-- ============ MOBILE TOPBAR ============ -->
+    <header class="mobile-topbar" id="mobileTopbar">
+        <a href="index.html" class="mobile-brand">
+            <img src="../assets/images/university-logo.jpg" alt="University Logo" class="mobile-logo-img">
+            <span class="mobile-brand-name">Placement Portal</span>
+        </a>
+        <div class="mobile-topbar-right">
+            <a href="admin-dashboard.html" class="mobile-user-avatar" aria-label="Profile"></a>
+            <button class="mobile-menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false" id="mobileMenuBtn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+
+<main class="main-content"><div class="main-inner">
+<div id="portalMessage" class="portal-message" role="status" aria-live="polite">Loading...</div>
+<header class="portal-heading portal-row"><div><span class="portal-eyebrow">Placement office</span><h1 id="greeting">Teacher dashboard</h1><p>Publish opportunities, review applicants and track placement outcomes.</p></div><a class="portal-button" href="job-editor.html">Create job</a></header>
+<div id="recruitmentSummary" class="dashboard-summary portal-card"></div>
+<div id="stats" class="portal-stats dashboard-office-stats"></div>
+
+<section id="manage" data-dashboard-panel><div class="dashboard-section-heading"><h2 tabindex="-1">Manage recruitment</h2><p class="portal-meta">Review applicants for each job. Closing applications keeps existing applications available.</p></div><form id="manageFilters" class="portal-toolbar"></form><p id="manageCount" class="portal-meta" role="status"></p><div id="companyJobs"></div></section>
+
+</div></main></body></html>

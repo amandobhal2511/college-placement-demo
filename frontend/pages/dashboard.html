@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Student dashboard | College Placement Portal</title>
+<link rel="stylesheet" href="../css/dashboard.css"><link rel="stylesheet" href="../css/admin.css"><link rel="stylesheet" href="../css/portal.css">
+<script defer src="../js/api.js"></script><script defer src="../js/auth-guard.js"></script><script defer src="../js/portal.js"></script><script defer src="../js/dashboard.js"></script><link rel="stylesheet" href="../css/ui.css"><script src="../js/ui.js"></script></head>
+<body class="dashboard-page" data-role="user">    <aside class="sidebar" id="sidebar" aria-label="Sidebar navigation">
+        <!-- Brand -->
+        <div class="sidebar-brand">
+            <a href="index.html" class="sidebar-brand-link">
+                <img src="../assets/images/university-logo.jpg" alt="University Logo" class="sidebar-logo-img">
+                <div class="sidebar-brand-text">
+                    <span class="sidebar-brand-name">Doon University</span>
+                    <span class="sidebar-brand-sub">Placement Portal</span>
+                </div>
+            </a>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="sidebar-nav" aria-label="Main navigation"><a href="dashboard.html" class="sidebar-link active" aria-current="page">Dashboard</a><a href="dashboard.html#browse" class="sidebar-link " >Browse jobs</a><a href="applications.html" class="sidebar-link " >Applications</a><a href="profile.html" class="sidebar-link " >Profile</a></nav><button class="portal-button secondary sidebar-logout" type="button" data-logout>Sign out</button>
+
+        <!-- User Section (bottom) -->
+        <div class="sidebar-user">
+            <a href="profile.html" class="sidebar-user-link">
+                <div class="sidebar-user-avatar" aria-hidden="true"></div>
+                <div class="sidebar-user-info">
+                    <span class="sidebar-user-name"></span>
+                    <span class="sidebar-user-role">Student</span>
+                </div>
+            </a>
+
+        </div>
+    </aside>
+
+    <!-- ============ MOBILE TOPBAR ============ -->
+    <header class="mobile-topbar" id="mobileTopbar">
+        <a href="index.html" class="mobile-brand">
+            <img src="../assets/images/university-logo.jpg" alt="University Logo" class="mobile-logo-img">
+            <span class="mobile-brand-name">Placement Portal</span>
+        </a>
+        <div class="mobile-topbar-right">
+            <a href="profile.html" class="mobile-user-avatar" aria-label="Profile"></a>
+            <button class="mobile-menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false" id="mobileMenuBtn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mobile overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+
+<main class="main-content"><div class="main-inner">
+<div id="portalMessage" class="portal-message" role="status" aria-live="polite">Loading...</div>
+<header class="portal-heading portal-row"><div><span class="portal-eyebrow">Your placement journey</span><h1 id="greeting">Student dashboard</h1><p>Find your next opportunity and keep track of every application.</p></div><a class="portal-button" href="applications.html">My applications</a></header>
+<section id="profileSummary" class="portal-card dashboard-profile"></section>
+<div id="stats" class="portal-stats"></div>
+<nav class="dashboard-views" aria-label="Dashboard sections"><a href="#recommended" data-view="recommended">For you</a><a href="#browse" data-view="browse">All jobs</a><a href="#saved" data-view="saved">Saved jobs <span id="savedCount"></span></a><a href="#activityPanel" data-view="activityPanel">Recent activity</a></nav>
+<section id="recommended" data-dashboard-panel><div class="portal-row dashboard-section-heading"><div><h2 tabindex="-1">Opportunities for you</h2><p class="portal-meta">Open jobs matching your academic profile.</p></div><a class="portal-button secondary" href="#browse">Browse all jobs</a></div><div id="relevantJobs" class="portal-grid"></div></section>
+<section id="browse" data-dashboard-panel hidden><div class="dashboard-section-heading"><h2 tabindex="-1">Browse opportunities</h2><p class="portal-meta">Search by role, company or location. Check eligibility before applying.</p></div><form id="jobFilters" class="portal-filters dashboard-filters"></form><p id="jobCount" class="portal-meta" role="status"></p><div id="jobList" class="portal-grid" aria-live="polite"></div></section>
+<section id="saved" data-dashboard-panel hidden><div class="dashboard-section-heading"><h2 tabindex="-1">Saved opportunities</h2><p class="portal-meta">Your shortlist. Saving a job does not submit an application.</p></div><div id="savedOpportunities" class="portal-grid"></div></section>
+<section id="activityPanel" data-dashboard-panel hidden><div class="dashboard-section-heading"><h2 tabindex="-1">Recent activity</h2><p class="portal-meta">Open an application to see its full timeline and next steps.</p></div><ol id="activity" class="portal-history portal-card"></ol></section>
+</div></main></body></html>

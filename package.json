@@ -1,0 +1,14 @@
+{
+  "name": "college-placement-demo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "build": "node backend/scripts/build-demo.mjs",
+    "start": "node backend/server/server.js",
+    "test": "pnpm --dir backend test",
+    "test:demo": "pnpm --dir backend test:demo"
+  },
+  "dependencies": { "express": "^5.3.0" }
+}
