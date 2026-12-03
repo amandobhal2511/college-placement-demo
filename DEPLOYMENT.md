@@ -2,6 +2,12 @@
 
 Target: Vercel Hobby + a new Supabase PostgreSQL project + Upstash Redis + a clean GitHub repository. Use free plans only. There is no real resume storage or email delivery in this configuration.
 
+## Current setup
+
+The clean private repository is [amandobhal2511/college-placement-demo](https://github.com/amandobhal2511/college-placement-demo), and its GitHub verification workflow passed. The Vercel Hobby project `aman-ed66/college-placement-demo` is created and linked to the clean local checkout. Its intended origin is `https://college-placement-demo.vercel.app`; it is **not deployed yet**. Demo settings and the JWT secret are configured. Only the dedicated Supabase/Upstash connections, migration and live deployment checks remain.
+
+The original local project's `.env.demo.local` already contains the generated JWT and intended origin. Supply the three database connection values there. Do not recreate the existing GitHub or Vercel projects.
+
 ## 1. Protect existing data and source
 
 The original local Git history contains a tracked `backend/.env` and dependency files. Do **not** publish that history again. Rotate any credentials that were previously pushed. `.gitignore` alone does not remove secrets from existing history.
