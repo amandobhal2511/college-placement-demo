@@ -244,6 +244,8 @@ export async function refreshTokenController(req, res, next) {
             });
         }
 
+        await checkDemoAccount(tokenRecord);
+
         const rotationResult = await rotateRefreshToken(
             refreshToken,
             tokenRecord
@@ -261,7 +263,6 @@ export async function refreshTokenController(req, res, next) {
             tokenRecord.role,
             tokenRecord.auth_version
         );
-        await checkDemoAccount(tokenRecord);
 
         res.cookie("accessToken", accessToken, {
             httpOnly: true,

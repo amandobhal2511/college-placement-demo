@@ -52,8 +52,13 @@ test('normal serverless mode validates and discards PDF bytes, preserves workflo
 });
 
 test('switching modes isolates normal records from demo jobs, credentials, administrators and cleanup', async () => {
+  const { createRefreshToken, findRefreshToken } = await import('../services/refreshTokenService.js');
+  const refresh = await createRefreshToken(student.id);
   process.env.DEMO_MODE = 'true';
   assert.equal((await ctx.request('/api/me', student)).status, 401);
+  const rejectedRefresh = await fetch(ctx.origin + '/auth/refresh', { method: 'POST', headers: { Cookie: 'refreshToken=' + refresh } });
+  assert.equal(rejectedRefresh.status, 401);
+  assert.ok(await findRefreshToken(refresh), 'A mode mismatch must not rotate or revoke a normal session');
   const entry = await ctx.request('/auth/demo', null, 'POST', { role: 'teacher' });
   assert.equal(entry.status, 200);
   const demoAdmin = entry.body.user;
