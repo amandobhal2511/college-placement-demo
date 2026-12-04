@@ -34,7 +34,7 @@ Do not copy the local development database or its users into Supabase. Normal si
 
 ## Connections and additive migrations
 
-Runtime uses one PostgreSQL connection per Vercel instance. Remote connections require verified TLS; the bundled **public** Supabase CA verifies both chain and hostname. Do not use `rejectUnauthorized:false`. Redis uses a TLS URL and bounded connect/command timeouts. No browser Supabase credentials are needed.
+Runtime uses one PostgreSQL connection per Vercel instance. Remote connections require verified TLS; the bundled **public** Supabase CA verifies both chain and hostname. Do not use `rejectUnauthorized:false`. Redis uses a TLS URL and bounded connect/command timeouts. On Vercel, each request lazily opens one connection, shares it across that request, and closes it after the awaited response work. Static requests open no Redis socket. This avoids reusing frozen/ended sockets. Ambiguous writes and OTP consumption are never replayed; an actual outage returns 503 with Retry-After rather than bypassing rate limits. A subsequent request reconnects without a redeploy. No browser Supabase credentials are needed.
 
 Set `MIGRATION_DATABASE_URL` **locally only** to the existing project's Session pooler URL, port **5432**. It must refer to the same database as runtime. Never run migration locks through transaction pooling.
 

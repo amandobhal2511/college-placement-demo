@@ -34,3 +34,7 @@ The production baseline includes real Gmail SMTP, EMAIL_DELIVERY_ENABLED=true, E
 Supabase TLS uses the bundled public CA with hostname verification. Runtime uses transaction pooling; migrate-deployment.mjs explicitly uses the session URL, applies additive migrations and restricts Data API roles while preserving records. The old demo initializer remains for empty demo-only databases.
 
 New tests in serverless.test.js cover isolation, upload validation/discard, protected sample downloads, request-driven delivery, cron authorization, production mode validation and atomic mail quotas. See DEPLOYMENT.md for exact commands and the live verification checklist. Automated tests capture mail and mutate only disposable local databases.
+
+## Redis lifecycle correction
+
+The previous process-wide Redis client could stop reconnecting permanently after its bounded retry policy was exhausted. Vercel now uses lazy request-scoped connections, closed on response completion. Concurrent commands in one request share a connection; different requests do not share sockets. Static pages open no Redis connection. There is no automatic replay of ambiguous writes/OTP consumption. Outages return a sanitized 503 and Retry-After, preserving fail-closed limits. redisConnection.test.js reproduces the old failure with a local TCP proxy, then verifies server recovery, concurrent isolation and socket release.
