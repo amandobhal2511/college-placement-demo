@@ -11,3 +11,5 @@ backend/tests
 **/*.dump
 **/*.backup
 **/*.log
+
+placement-portal.zip

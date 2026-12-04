@@ -7,7 +7,7 @@ export function validateProduction() {
   if (new URL(process.env.FRONTEND_URL).protocol !== 'https:') throw new Error('Production requires an HTTPS frontend origin.');
   if (process.env.EMAIL_TEST_CAPTURE === 'true') throw new Error('Test email capture cannot run in production.');
   if (!demo && process.env.EMAIL_DELIVERY_ENABLED !== 'true') throw new Error('Enable verified email delivery before starting production.');
-  if (demo && process.env.EMAIL_DELIVERY_ENABLED === 'true') throw new Error('Disable email delivery for the public demo.');
-  if (process.env.VERCEL && !demo) throw new Error('This Vercel configuration supports demo mode only; real recruitment requires persistent document storage and a worker.');
+  if (process.env.VERCEL && !demo && process.env.SIMULATE_RESUME_STORAGE !== 'true') throw new Error('Vercel normal mode requires SIMULATE_RESUME_STORAGE=true.');
+  if (process.env.VERCEL && !demo && (process.env.CRON_SECRET || '').length < 32) throw new Error('Configure a strong CRON_SECRET for scheduled email retries.');
   if (process.env.JWT_SECRET.length < 32) throw new Error('Production requires a strong JWT secret of at least 32 characters.');
 }

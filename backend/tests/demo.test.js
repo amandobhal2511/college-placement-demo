@@ -79,7 +79,7 @@ test('demo isolates visitors, switches roles, uses a sample PDF, preserves 409 p
   assert.equal((await ctx.db.select().from(emailOutbox)).length, 0);
 });
 
-test('demo expiry rejects access and refresh, bounded writes return Retry-After, and normal accounts block demo allocation without deletion', async () => {
+test('demo expiry rejects access and refresh, bounded writes return Retry-After, and normal accounts coexist without deletion', async () => {
   const client = browser();
   const entry = await client('/auth/demo', 'POST', { role: 'student' });
   const [user] = await ctx.db.select().from(usersTable).where(eq(usersTable.id, entry.data.user.id));
@@ -95,7 +95,7 @@ test('demo expiry rejects access and refresh, bounded writes return Retry-After,
   assert.equal((await ctx.db.select().from(usersTable).where(eq(usersTable.id, user.id))).length, 0);
   const [real] = await ctx.db.insert(usersTable).values({ name: 'Preserve existing user', email: 'real@example.test', password_hash: 'unused' }).returning();
   const [{ before }] = await ctx.db.select({ before: sql`count(*)::int` }).from(jobs);
-  assert.equal((await client('/auth/demo', 'POST', { role: 'teacher', reset: true })).status, 503);
+  assert.equal((await client('/auth/demo', 'POST', { role: 'teacher', reset: true })).status, 200);
   assert.equal((await ctx.db.select().from(usersTable).where(eq(usersTable.id, real.id))).length, 1);
   const [{ after }] = await ctx.db.select({ after: sql`count(*)::int` }).from(jobs);
   assert.equal(after, before);

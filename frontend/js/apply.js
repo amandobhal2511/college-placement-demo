@@ -22,6 +22,8 @@ portalPage(async () => {
     }
     const input = $('#resume');
     const demo = window.portalConfig?.demo;
+    const maxBytes = window.portalConfig?.maxResumeBytes || 5 * 1024 * 1024;
+    $('#resumeHelp').textContent = `One PDF, maximum ${maxBytes / 1024 / 1024} MB. ` + (window.portalConfig?.simulateResumeStorage ? 'Portfolio mode: your PDF is validated and discarded. Only a fictional sample can be downloaded later. Use sample information.' : 'You can choose another file before submitting.');
     if (demo) {
         input.required = false; input.disabled = true; input.closest('label').hidden = true;
         $('#resumeHelp').textContent = 'Use our fictional PDF to try the workflow. No personal resume is uploaded or stored.';
@@ -37,7 +39,7 @@ portalPage(async () => {
     input.addEventListener('change', () => {
         const file = input.files[0];
         $('#resumeFilename').textContent = file ? file.name : 'No file selected.';
-        input.setCustomValidity(file && file.size > 5 * 1024 * 1024 ? 'Choose a PDF no larger than 5 MB.' : '');
+        input.setCustomValidity(file && file.size > maxBytes ? `Choose a PDF no larger than ${maxBytes / 1024 / 1024} MB.` : '');
         if (file && !submit.disabled && $('#portalMessage').classList.contains('is-error') && /PDF|Resume/.test($('#portalMessage').textContent)) message('Resume selection updated. You can submit again.');
     });
     form.addEventListener('submit', event => {

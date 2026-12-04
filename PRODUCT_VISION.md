@@ -1,6 +1,6 @@
 # Product vision: placement workflow demo
 
-The current goal is a publicly accessible portfolio demonstration of a college placement portal. It demonstrates implemented workflows without collecting real resumes or sending emails. It is not presented as official university recruitment.
+The current goal is a publicly accessible portfolio demonstration of a college placement portal. Normal mode demonstrates real registration, OTP verification, account recovery and recruitment workflows, with actual SMTP emails and optional simulated resume storage. Isolated demo mode offers fictional records without emails or uploads. It is not presented as official university recruitment.
 
 ## Visitor flow
 
@@ -25,4 +25,4 @@ There is no reports screen, company directory, email-management screen or in-app
 
 ## Existing normal mode
 
-The normal application still implements generic-email signup/verification, password recovery, operator-provisioned staff, SMTP/outbox email and protected real PDF documents. Those features remain tested but are disabled in the public demo. Real university use is outside the current deployment scope and requires durable storage, operational mail/worker infrastructure and a separate rollout review.
+The normal application still implements generic-email signup/verification, password recovery, operator-provisioned staff, SMTP/outbox email and protected real PDF documents. Normal mode runs on Vercel with validated-and-discarded PDFs, labeled sample previews, bounded request-driven email delivery and authenticated daily maintenance. Traditional hosting retains actual private PDF storage. Only isolated demo mode disables authentication signup/recovery and email. Real university use is outside the current deployment scope and requires durable storage, operational mail/worker infrastructure and a separate rollout review.

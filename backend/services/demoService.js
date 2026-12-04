@@ -66,8 +66,6 @@ export async function enterDemo(req, res) {
   const workspace = await db.transaction(async tx => {
     // Serializes allocation and reset, including the free-tier capacity check.
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext('portal-demo-allocation'))`);
-    const [realAccount] = await tx.select({ id: usersTable.id }).from(usersTable).where(isNull(usersTable.demo_workspace_id)).limit(1);
-    if (realAccount) fail('Demo requires a separate database without real accounts. Existing data has not been changed.', 503);
     const expired = await tx.select().from(demoWorkspaces).where(lt(demoWorkspaces.expires_at, new Date()));
     for (const row of expired) await removeWorkspace(tx, row.id);
     const id = workspaceCookie(req);
@@ -99,11 +97,10 @@ export async function checkDemoAccount(account) {
 }
 
 export async function scopeDemoRoutes(req, res, next) {
-  if (!isDemo()) return next();
   const id = req.path.match(/^\/(?:jobs|saved-jobs)\/([0-9a-f-]{36})(?:\/|$)/i)?.[1];
   if (id) {
     const [job] = await db.select({ workspace: usersTable.demo_workspace_id }).from(jobs).innerJoin(usersTable, eq(jobs.admin_id, usersTable.id)).where(eq(jobs.id, id));
-    if (job?.workspace !== req.user.demo_workspace_id) fail('Job not found in this demo.', 404);
+    if (!job || job.workspace !== (req.user.demo_workspace_id || null)) fail('Job not found.', 404);
   }
   next();
 }

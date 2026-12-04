@@ -13,6 +13,8 @@ export async function loadAccount(req, res, next) {
 export async function checkJobScope(user, jobId, connection = db) {
   const [job] = await connection.select().from(jobs).where(eq(jobs.id, jobId));
   if (!job || (user.admin_scope === 'assigned' && job.admin_id !== user.id)) fail('Job not found or not assigned to you.', 404);
+  const [owner] = await connection.select({ workspace: usersTable.demo_workspace_id }).from(usersTable).where(eq(usersTable.id, job.admin_id));
+  if (!owner || owner.workspace !== (user.demo_workspace_id || null)) fail('Job not found or not assigned to you.', 404);
   return job;
 }
 export async function scopeAdminRoutes(req, res, next) {

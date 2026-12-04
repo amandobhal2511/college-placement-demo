@@ -1,6 +1,6 @@
 import db from "../models/drizzle.js";
 import { usersTable } from "../models/schema.js";
-import { eq } from "drizzle-orm";
+import { and, isNull, eq } from "drizzle-orm";
 
 export async function verifyUserExists( req , res , next ) {
     try{
@@ -14,7 +14,7 @@ export async function verifyUserExists( req , res , next ) {
             email: usersTable.email
         })
         .from(usersTable)
-        .where(eq(usersTable.email , email));
+        .where(and(eq(usersTable.email, email), isNull(usersTable.demo_workspace_id)));
 
         if( user.length === 0 ){
             return res.status(404).json({

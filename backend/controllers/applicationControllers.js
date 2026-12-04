@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 export function publicApplication(application) {
   const { resume_storage_key, resume_url, ...visible } = application;
-  return { ...visible, has_resume: (Boolean(resume_storage_key) || application.resume_kind === 'sample') && !application.documents_removed_at };
+  return { ...visible, has_resume: (Boolean(resume_storage_key) || ['sample', 'simulated'].includes(application.resume_kind)) && !application.documents_removed_at };
 }
 
 export async function submitApplication(req, res) {
@@ -22,7 +22,9 @@ export async function submitApplication(req, res) {
   const demo = process.env.DEMO_MODE === 'true';
   if (demo && (body.use_sample_resume !== true || req.file)) fail('Use the sample resume in this demo. Real uploads are disabled.');
   const metadata = demo ? { filename: 'sample-resume.pdf', size: null } : await validateResume(req.file);
-  const key = demo ? null : newResumeKey();
+  const simulated = !demo && process.env.SIMULATE_RESUME_STORAGE === 'true';
+  if (simulated) { metadata.filename = 'sample-resume.pdf'; req.file.buffer.fill(0); delete req.file.buffer; }
+  const key = demo || simulated ? null : newResumeKey();
   let fileWritten = false;
   let application;
   try { application = await db.transaction(async tx => {
@@ -39,9 +41,9 @@ export async function submitApplication(req, res) {
     if (body.form_version && body.form_version !== job.updated_at.toISOString()) fail('This job form changed. Reload the form before submitting.', 409);
     const answers = validateAnswers(body.answers, job.application_questions);
     const snapshot = await profileSnapshot(req.user.id, tx, profile);
-    if (!demo) { await saveResume(req.file.buffer, key); fileWritten = true; }
+    if (key) { await saveResume(req.file.buffer, key); fileWritten = true; }
     const { admin_id, ...jobSnapshot } = job;
-    const [created] = await tx.insert(applications).values({ student_id: req.user.id, job_id: jobId, cover_letter: coverLetter, profile_snapshot: snapshot, reporting_year: snapshot.graduation_year, reporting_department: snapshot.department, question_answers: answers, job_snapshot: { ...jobSnapshot, eligibility: criteria.map(({ id, job_id, ...row }) => row) }, resume_storage_key: key, resume_kind: demo ? 'sample' : 'uploaded', resume_filename: metadata.filename, resume_size: metadata.size }).returning();
+    const [created] = await tx.insert(applications).values({ student_id: req.user.id, job_id: jobId, cover_letter: coverLetter, profile_snapshot: snapshot, reporting_year: snapshot.graduation_year, reporting_department: snapshot.department, question_answers: answers, job_snapshot: { ...jobSnapshot, eligibility: criteria.map(({ id, job_id, ...row }) => row) }, resume_storage_key: key, resume_kind: demo ? 'sample' : simulated ? 'simulated' : 'uploaded', resume_filename: metadata.filename, resume_size: metadata.size }).returning();
     await tx.insert(applicationStatusHistory).values({ application_id: created.id, changed_by: req.user.id, old_status: null, new_status: 'pending', note: 'Application submitted.' });
     await tx.delete(applicationDrafts).where(and(eq(applicationDrafts.student_id, req.user.id), eq(applicationDrafts.job_id, jobId)));
     await queueEmail(tx, req.user.id, 'submitted:' + created.id, 'Application received: ' + job.title, `Your application for ${job.title} at ${job.company_name} was submitted successfully. You can follow its progress in the portal.`, 'application.html?id=' + created.id);
@@ -96,10 +98,10 @@ export async function updateApplicationStatus(req, res) {
 
 export async function downloadResume(req, res, next) {
   const [application] = await db.select().from(applications).where(and(eq(applications.id, uuid(req.params.id)), ...(req.user.role === 'admin' ? [] : [eq(applications.student_id, req.user.id)])));
-  if (!application || (!application.resume_storage_key && application.resume_kind !== 'sample') || application.documents_removed_at) fail('Resume not found.', 404);
+  if (!application || (!application.resume_storage_key && !['sample', 'simulated'].includes(application.resume_kind)) || application.documents_removed_at) fail('Resume not found.', 404);
   if (req.user.role === 'admin') await audit(db, req.user.id, 'resume.downloaded', application.id);
   res.set({ 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Type': 'application/pdf' });
-  const filePath = application.resume_kind === 'sample' ? fileURLToPath(new URL('../../frontend/assets/sample-resume.pdf', import.meta.url)) : resumePath(application.resume_storage_key);
+  const filePath = ['sample', 'simulated'].includes(application.resume_kind) ? fileURLToPath(new URL('../../frontend/assets/sample-resume.pdf', import.meta.url)) : resumePath(application.resume_storage_key);
   res.download(filePath, application.resume_filename, { dotfiles: 'allow' }, error => {
     if (!error) return;
     if (res.headersSent) return next(error);

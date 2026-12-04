@@ -7,7 +7,7 @@ const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const destination = new URL(`.local-test/publish-${stamp}/`, root);
 await mkdir(destination, { recursive: true });
 const files = ['package.json', 'pnpm-lock.yaml', 'index.js', 'vercel.json', '.vercelignore', '.gitignore', '.env.demo.example', 'README.md', 'DEPLOYMENT.md', 'PRODUCT_VISION.md', 'MVP_HANDOFF.md', 'AGENTS.md'];
-const directories = ['frontend/pages', 'frontend/js', 'frontend/css', 'frontend/assets', 'backend/server', 'backend/controllers', 'backend/routes', 'backend/middlewares', 'backend/models', 'backend/services', 'backend/utils', 'backend/jobs', 'backend/drizzle', 'backend/scripts', 'backend/tests', '.github', 'docs'];
+const directories = ['frontend/pages', 'frontend/js', 'frontend/css', 'frontend/assets', 'backend/certs', 'backend/server', 'backend/controllers', 'backend/routes', 'backend/middlewares', 'backend/models', 'backend/services', 'backend/utils', 'backend/jobs', 'backend/drizzle', 'backend/scripts', 'backend/tests', '.github', 'docs'];
 for (const name of files) await cp(new URL(name, root), new URL(name, destination));
 for (const name of directories) await cp(new URL(name, root), new URL(name, destination), { recursive: true });
 for (const name of ['app.js', 'package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', 'drizzle.config.js', 'docker-compose.yml', 'docker-compose.test.yml', '.env.example']) await cp(new URL('backend/' + name, root), new URL('backend/' + name, destination));

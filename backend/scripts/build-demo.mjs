@@ -44,4 +44,4 @@ async function inspect(dir) {
   }
 }
 await inspect(destination);
-console.log('Demo static build ready: ' + fileURLToPath(destination));
+console.log('Portal static build ready: ' + fileURLToPath(destination));

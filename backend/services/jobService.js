@@ -1,3 +1,4 @@
+import { jobScope } from './dataScope.js';
 import { and, desc, eq, ilike, inArray, or } from 'drizzle-orm';
 import db from '../models/drizzle.js';
 import { jobs, jobEligibility, applications, usersTable } from '../models/schema.js';
@@ -79,6 +80,7 @@ export async function attachJobDetails(rows, userId, connection = db) {
 
 export async function listJobs(query, userId, admin = false, connection = db) {
   const conditions = [];
+  if (process.env.DEMO_MODE !== 'true') conditions.push(jobScope(connection));
   if (!admin) conditions.push(eq(jobs.status, 'published'));
   if (!admin && process.env.DEMO_MODE === 'true') {
     const [student] = await connection.select().from(usersTable).where(eq(usersTable.id, userId));

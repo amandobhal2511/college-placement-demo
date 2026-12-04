@@ -1,3 +1,4 @@
+import { databaseOptions } from '../utils/databaseOptions.js';
 import pg from 'pg';
 import { runMigrations } from './migrate.js';
 
@@ -5,7 +6,7 @@ if (process.env.DEMO_MODE !== 'true') throw new Error('Set DEMO_MODE=true for th
 const url = process.env.MIGRATION_DATABASE_URL;
 if (!url) throw new Error('Set MIGRATION_DATABASE_URL to the dedicated demo database session-pooler URL.');
 if (new URL(url).port === '6543') throw new Error('Migrations require the session pooler (5432), not transaction pooling.');
-const client = new pg.Client({ connectionString: url, connectionTimeoutMillis: 10000 });
+const client = new pg.Client({ ...databaseOptions(url), connectionTimeoutMillis: 10000 });
 await client.connect();
 try {
   const tables = (await client.query("select tablename from pg_tables where schemaname='public'")).rows.map(t => t.tablename);

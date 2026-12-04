@@ -13,3 +13,8 @@ backend/backups/
 *.dump
 *.backup
 *.log
+
+placement-portal.zip
+
+.vercel
+.env*

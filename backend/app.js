@@ -1,10 +1,12 @@
 import express from 'express';
+import { maxResumeBytes } from './middlewares/resumeUpload.js';
 import authRouter from './routes/authRoutes.js';
 import cors from "cors";
 import { errorHandler } from './middlewares/error.middleware.js';
 import cookieParser from 'cookie-parser';
 import portalRouter from './routes/portalRoutes.js';
 import { fileURLToPath } from 'node:url';
+import { requestEmailDelivery, scheduledMaintenance } from './services/serverlessTasks.js';
 
 const app = express();
 const trustedOrigins = process.env.FRONTEND_URL ? [new URL(process.env.FRONTEND_URL).origin] : ['http://localhost:5500', 'http://127.0.0.1:5500'];
@@ -42,8 +44,10 @@ app.use((req, res, next) => {
     next();
 });
 
-app.get('/public/config', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ demo: process.env.DEMO_MODE === 'true' }); });
+app.get('/public/config', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ demo: process.env.DEMO_MODE === 'true', simulateResumeStorage: process.env.SIMULATE_RESUME_STORAGE === 'true', maxResumeBytes }); });
 app.get('/health', (_req, res) => res.json({ success: true }));
+app.get('/internal/maintenance', scheduledMaintenance);
+app.use(requestEmailDelivery);
 app.use(authRouter);
 app.use('/api', portalRouter);
 if (process.env.NODE_ENV === 'production') {

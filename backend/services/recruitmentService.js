@@ -1,5 +1,5 @@
 import { eligibilityFor } from './jobService.js';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { applications, applicationStatusHistory, auditEvents, emailOutbox, usersTable, studentProfiles, jobEligibility, interviews } from '../models/schema.js';
 import { fail } from '../utils/validation.js';
@@ -34,7 +34,7 @@ export async function notifyApplicants(tx, job, subject, body, eventKey = random
 export async function announceJob(tx, job) {
   if (process.env.DEMO_MODE === 'true') return;
   const criteria = await tx.select().from(jobEligibility).where(eq(jobEligibility.job_id, job.id));
-  const rows = await tx.select().from(studentProfiles).innerJoin(usersTable, eq(studentProfiles.user_id, usersTable.id)).where(and(eq(usersTable.role, 'user'), eq(usersTable.email_verified, true), eq(studentProfiles.job_email_opt_in, true)));
+  const rows = await tx.select().from(studentProfiles).innerJoin(usersTable, eq(studentProfiles.user_id, usersTable.id)).where(and(isNull(usersTable.demo_workspace_id), eq(usersTable.role, 'user'), eq(usersTable.email_verified, true), eq(studentProfiles.job_email_opt_in, true)));
   for (const { student_profiles: p, users: user } of rows) {
     if (!eligibilityFor(job, criteria, p).canApply) continue;
     await queueEmail(tx, user.id, `published:${job.id}:${job.updated_at.toISOString()}`, 'New opportunity: ' + job.title, `${job.company_name} has published ${job.title}.\nApplication deadline: ${emailDate(job.application_deadline)}\nReview eligibility, compensation and application questions in the portal.`, 'job.html?id=' + job.id);

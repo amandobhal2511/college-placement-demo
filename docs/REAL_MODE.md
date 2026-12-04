@@ -1,6 +1,6 @@
 # Normal mode operations
 
-These instructions apply only when `DEMO_MODE=false`. The public Vercel deployment supports demo mode only. Normal mode remains implemented and regression tested, but requires persistent private storage, SMTP, a continuously running worker and separate operational approval before real university use.
+These instructions apply only when `DEMO_MODE=false`. Vercel supports normal portfolio mode with SIMULATE_RESUME_STORAGE=true, real Gmail SMTP and bounded request/daily-cron email processing. See [DEPLOYMENT.md](../DEPLOYMENT.md). The traditional hosting instructions below retain persistent private resumes and a continuous worker. Actual university deployment still needs a separate operational review.
 
 ## Local setup
 

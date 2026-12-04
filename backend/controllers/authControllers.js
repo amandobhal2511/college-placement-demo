@@ -2,7 +2,7 @@ import db from '../models/drizzle.js';
 import bcrypt from 'bcrypt';
 import { generateOTP , hashOTP } from '../utils/otp.js';
 import { sendVerificationEmail , sendPasswordResetEmail } from '../services/emailService.js'
-import { eq, sql } from 'drizzle-orm';
+import { and, isNull, eq, sql } from 'drizzle-orm';
 import { generateAccessToken } from '../utils/jwt.js';
 import { createRefreshToken , findRefreshToken , rotateRefreshToken , revokeRefreshToken , revokeAllRefreshTokens } from "../services/refreshTokenService.js";
 import { usersTable , refreshTokens } from '../models/schema.js';
@@ -147,7 +147,7 @@ export async function loginController(req, res, next) {
                 auth_version: usersTable.auth_version,
             })
             .from(usersTable)
-            .where(eq(usersTable.email, email))
+            .where(and(eq(usersTable.email, email), isNull(usersTable.demo_workspace_id)))
             .limit(1);
 
         if (user.length === 0) {
@@ -299,7 +299,7 @@ export async function forgotPasswordController(req, res, next) {
                 emailVerified: usersTable.email_verified
             })
             .from(usersTable)
-            .where(eq(usersTable.email, email))
+            .where(and(eq(usersTable.email, email), isNull(usersTable.demo_workspace_id)))
             .limit(1);
 
         const genericResponse = {
@@ -345,7 +345,7 @@ export async function verifyPasswordResetOtpController(req, res, next) {
                 emailVerified: usersTable.email_verified
             })
             .from(usersTable)
-            .where(eq(usersTable.email, email))
+            .where(and(eq(usersTable.email, email), isNull(usersTable.demo_workspace_id)))
             .limit(1);
 
         if (

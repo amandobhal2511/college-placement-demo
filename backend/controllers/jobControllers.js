@@ -1,3 +1,4 @@
+import { accountScope } from '../services/dataScope.js';
 import { and, eq, inArray } from 'drizzle-orm';
 import db from '../models/drizzle.js';
 import { jobs, jobEligibility, applications, studentProfiles, usersTable } from '../models/schema.js';
@@ -110,7 +111,7 @@ export async function previewJob(req, res) {
   // Preview validates question content without changing or trusting persisted IDs.
   if (Array.isArray(body.application_questions)) body.application_questions = body.application_questions.map(q => ({ ...object(q), id: undefined }));
   const { values, criteria } = await validateJob(body);
-  const profiles = await db.select({ profile: studentProfiles, email: usersTable.email }).from(studentProfiles).innerJoin(usersTable, eq(studentProfiles.user_id, usersTable.id)).where(and(eq(usersTable.role, 'user'), eq(usersTable.email_verified, true), ...(process.env.DEMO_MODE === 'true' ? [eq(usersTable.demo_workspace_id, req.user.demo_workspace_id)] : [])));
+  const profiles = await db.select({ profile: studentProfiles, email: usersTable.email }).from(studentProfiles).innerJoin(usersTable, eq(studentProfiles.user_id, usersTable.id)).where(and(eq(usersTable.role, 'user'), eq(usersTable.email_verified, true), accountScope(req.user.demo_workspace_id)));
   const preview = { ...values, status: 'published' };
   res.json({ success: true, job: values, matching_students: profiles.filter(({ profile, email }) => eligibilityFor(preview, criteria, profile).canApply).length });
 }

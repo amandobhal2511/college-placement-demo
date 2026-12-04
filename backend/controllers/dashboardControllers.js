@@ -1,3 +1,4 @@
+import { accountScope } from '../services/dataScope.js';
 import { count, desc, eq, inArray } from 'drizzle-orm';
 import db from '../models/drizzle.js';
 import { usersTable, applications, applicationStatusHistory, jobs, studentProfiles } from '../models/schema.js';
@@ -25,7 +26,7 @@ export async function adminDashboard(req, res) {
   }
   for (const job of rows) Object.assign(job, applicationCounts.get(job.id) || { application_count: 0, pending_applications: 0 });
   const candidates = allApplications;
-  const students = await db.select({ profile: studentProfiles, user: { id: usersTable.id, email_verified: usersTable.email_verified } }).from(studentProfiles).innerJoin(usersTable, eq(studentProfiles.user_id, usersTable.id));
+  const students = await db.select({ profile: studentProfiles, user: { id: usersTable.id, email_verified: usersTable.email_verified } }).from(studentProfiles).innerJoin(usersTable, eq(studentProfiles.user_id, usersTable.id)).where(accountScope(req.user.demo_workspace_id));
   const active = students.filter(({ user }) => user.email_verified);
   const unique = statuses => new Set(candidates.filter(a => statuses.includes(a.status)).map(a => a.student_id)).size;
   const groups = new Map();

@@ -3,7 +3,7 @@ import { startRecruitmentWorker } from '../jobs/recruitmentWorker.js';
 import { validateProduction } from '../services/universityPolicy.js';
 
 validateProduction();
-if (process.env.DEMO_MODE !== 'true') {
+if (process.env.DEMO_MODE !== 'true' && !process.env.VERCEL) {
     await import('../jobs/cleanupJobs.js');
     startRecruitmentWorker();
 }

@@ -2,7 +2,11 @@
 
 A placement workflow built with plain HTML/CSS/JavaScript, Express, PostgreSQL/Drizzle and Redis. The deployment target is now a **portfolio demo**, not a live university recruitment service.
 
-## Public demo
+## Normal portfolio mode
+
+The Vercel deployment also supports the original authentication and recruitment workflows with real SMTP email. Resume storage is simulated rather than persistent. Use fictional profile information for this portfolio; it is not official university recruitment. Mode and storage settings come from `/public/config`; no frontend redesign is required.
+
+## Optional isolated demo
 
 - Enter as a student or teacher without registering or providing an email address.
 - Each browser receives an isolated workspace containing a fictional student, placement officer, three jobs and one sample application. Switching roles shares only that browser's workspace.
@@ -12,7 +16,7 @@ A placement workflow built with plain HTML/CSS/JavaScript, Express, PostgreSQL/D
 - Reset restores your own sample records after confirmation. Workspaces expire after 24 hours; expired records are cleaned on a later demo entry. No exact timed deletion is promised.
 - The allocation cap is 30 workspaces. Entry is limited to 30 requests/IP/hour; mutations are limited to 100/workspace/24 hours. At capacity, visitors receive a clear retry message. These are application limits, not a guarantee against provider quota exhaustion.
 
-The demo refuses allocation/reset when its database contains normal accounts. Use a **new empty database** for deployment; never point it at existing student data. Do not enter personal information into demo text fields.
+Normal and demo accounts can coexist in the portfolio database; authenticated reads and mutations enforce their separate scopes. Demo reset removes only tagged workspace data. Do not enter personal information into demo text fields.
 
 ## Implemented workflows
 
@@ -45,7 +49,7 @@ pnpm build
 
 The build generates `frontend/assets/sample-resume.pdf` and copies only frontend assets into ignored `public/`. `index.js` is the Vercel Express entry point; it starts no recurring worker. `backend/server/server.js` remains the local/long-running entry point.
 
-For a local demo, use a separate empty PostgreSQL database and Redis instance. Set `DEMO_MODE=true`, `NODE_ENV=development`, `FRONTEND_URL=http://localhost:5500`, `EMAIL_DELIVERY_ENABLED=false`, `DATABASE_URL`, `REDIS_URL` and `JWT_SECRET` in a private environment file. Apply migrations, run the backend on port 8000 and run `pnpm --dir backend frontend` in another terminal. Never change your normal database into a demo database.
+For a local demo, use disposable local services. Set `DEMO_MODE=true`, `NODE_ENV=development`, `FRONTEND_URL=http://localhost:5500`, `EMAIL_DELIVERY_ENABLED=false`, `DATABASE_URL`, `REDIS_URL` and `JWT_SECRET` in a private environment file. Apply migrations, run the backend on port 8000 and run `pnpm --dir backend frontend` in another terminal. Do not import private development records into the portfolio database.
 
 ## Tests
 
@@ -66,7 +70,7 @@ Optional checks: `VERIFY_BACKUP_RESTORE=1` tests a disposable backup/restore; `V
 
 ## Existing normal mode
 
-The original authenticated portal remains available with `DEMO_MODE=false`: generic-email signup/OTP, SMTP/outbox mail and protected real PDF storage are preserved. This Vercel configuration refuses normal mode because real recruitment needs durable documents and a separate worker. See [normal-mode operations](docs/REAL_MODE.md). No university-domain gate has been reintroduced.
+Set `DEMO_MODE=false` and `SIMULATE_RESUME_STORAGE=true` on Vercel for real generic-email signup/OTP, recovery, secure role-based sessions, profiles, jobs and applications. PDFs are validated then discarded; authorized previews show a labeled fictional sample. Existing Gmail SMTP sends real mail, with bounded request delivery and authenticated daily retries. Set only `DEMO_MODE=true` and redeploy to use the isolated demo. Traditional hosting can retain private PDF storage. See [deployment configuration](DEPLOYMENT.md) and [normal-mode operations](docs/REAL_MODE.md). No university-domain gate has been reintroduced.
 
 ## Repository map
 

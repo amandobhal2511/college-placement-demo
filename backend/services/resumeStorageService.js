@@ -19,7 +19,7 @@ export function resumePath(key) {
 }
 export async function validateResume(file) {
   if (!file || !file.size) fail('A nonempty PDF resume is required.');
-  if (file.size > maxResumeBytes) fail('Resume exceeds 5 MB. Choose a smaller PDF.', 413);
+  if (file.size > maxResumeBytes) fail(`Resume exceeds ${maxResumeBytes / 1024 / 1024} MB. Choose a smaller PDF.`, 413);
   if (file.mimetype !== 'application/pdf' || !file.buffer.subarray(0, 8).toString('ascii').match(/^%PDF-\d\.\d/) || !file.buffer.subarray(-1024).toString('latin1').includes('%%EOF')) fail('The file is not a valid PDF. Export your resume as PDF and try again.');
   try {
     const pdf = await PDFDocument.load(file.buffer, { updateMetadata: false, throwOnInvalidObject: true });
