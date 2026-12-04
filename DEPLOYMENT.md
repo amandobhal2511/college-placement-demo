@@ -2,6 +2,8 @@
 
 Use the existing private GitHub repository [amandobhal2511/college-placement-demo](https://github.com/amandobhal2511/college-placement-demo), Vercel Hobby project `aman-ed66/college-placement-demo`, Supabase and Upstash. Canonical origin: https://college-placement-demo.vercel.app. No S3, persistent upload disk, extra projects or paid services are required. This is a portfolio, not an official university recruitment service.
 
+The normal-mode deployment and live authentication/application smoke tests were verified on 4 December 2026. See [verification results](MVP_HANDOFF.md#verified-deployment--4-december-2026).
+
 ## Runtime and environment
 
 Vercel serves static files from `public/` and Express through root `index.js`. Supabase holds accounts, profiles, jobs, application snapshots and the email outbox. Upstash holds expiring OTPs/reset sessions and shared rate limits. Gmail SMTP sends real email in normal mode. Uploaded PDF bytes are never persisted when simulation is enabled; authorized downloads return the clearly labeled fictional sample.

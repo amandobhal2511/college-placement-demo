@@ -24,7 +24,7 @@ The additive `20261202142712_demo_workspaces` migration creates workspace record
 
 Root `index.js`, `vercel.json`, two lockfiles, the explicit backend dependency-build policy, the static build and CI prepare a Vercel Express deployment. The root dependency installs the Express entry point; backend dependencies remain in their existing package. Runtime PostgreSQL pooling is limited to one connection per Vercel instance. Normal mode is supported on Vercel when SIMULATE_RESUME_STORAGE=true. Uploaded PDF bytes are validated then discarded; resume_kind=simulated authorizes only the fictional sample download. The original filesystem path remains available on traditional hosts.
 
-The original repository tracks an environment file and dependencies. `export-demo.mjs` prepares a clean source copy without original history or private data. Never push the original history as the new public demo. Previously exposed credentials require rotation.
+The original repository history contains an environment file and dependencies. The local environment file is now untracked and remains intact. `export-demo.mjs` prepares a clean source copy without original history or private data. Never push the original history as the new public demo. Previously exposed credentials require rotation.
 
 
 ## Serverless operations
@@ -38,3 +38,11 @@ New tests in serverless.test.js cover isolation, upload validation/discard, prot
 ## Redis lifecycle correction
 
 The previous process-wide Redis client could stop reconnecting permanently after its bounded retry policy was exhausted. Vercel now uses lazy request-scoped connections, closed on response completion. Concurrent commands in one request share a connection; different requests do not share sockets. Static pages open no Redis connection. There is no automatic replay of ambiguous writes/OTP consumption. Outages return a sanitized 503 and Retry-After, preserving fail-closed limits. redisConnection.test.js reproduces the old failure with a local TCP proxy, then verifies server recovery, concurrent isolation and socket release.
+
+## Verified deployment ? 4 December 2026
+
+The existing Vercel domain https://college-placement-demo.vercel.app runs normal mode with simulated PDF storage. Runtime code commit `5e346886` passed [GitHub verification](https://github.com/amandobhal2511/college-placement-demo/actions/runs/47299232772). Local verification: 44 API tests passed, one optional local-schema comparison skipped; backup/restore passed. Normal, production-CSP and isolated-demo browser suites passed. Production dependency audits reported no known advisories.
+
+Live tests used unique controlled Gmail aliases and temporary fictional records. Confirmed actual receipt of verification/resend OTPs, welcome and reset mail; verified signup, login/logout, secure cookies, reset and previous-session revocation. Confirmed teacher/student login, login after 40 seconds idle, profile/eligibility, posting, simulated PDF upload and authorized sample download, status tracking, receipt/status email dispatch, deletion returning 409 and separate closing. Cleanup removed only the exact test accounts, test catalogue, jobs, applications and outbox records; existing users were preserved. The final Vercel error-log check returned zero records for the queried ten-minute window. This is an observed check, not a promise of provider uptime.
+
+Normal staff provisioning remains operator-only; no shared teacher password or public staff signup was added. Isolated demo browser/API behavior was tested locally; production remained in normal mode during this final verification. The authenticated daily schedule is configured; exact cron timing and future provider outages are not covered by a short smoke test. See DEPLOYMENT.md for remaining operator setup, environment switching, credential rotation and operational limits.
