@@ -1,7 +1,8 @@
+import { applicationScope, jobScope } from './dataScope.js';
 import { eligibilityFor } from './jobService.js';
 import { and, eq, isNull } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
-import { applications, applicationStatusHistory, auditEvents, emailOutbox, usersTable, studentProfiles, jobEligibility, interviews } from '../models/schema.js';
+import { applications, applicationStatusHistory, auditEvents, emailOutbox, usersTable, studentProfiles, jobEligibility, interviews, jobs } from '../models/schema.js';
 import { fail } from '../utils/validation.js';
 
 export const finalStatuses = ['rejected', 'withdrawn', 'offer_declined', 'joined', 'cancelled'];
@@ -22,17 +23,17 @@ export async function audit(tx, actor, action, entity, details = {}) {
   await tx.insert(auditEvents).values({ actor_id: actor || null, action, entity_id: entity, details });
 }
 export async function queueEmail(tx, userId, eventKey, subject, body, link) {
-  if (process.env.DEMO_MODE === 'true') return;
   const [user] = await tx.select().from(usersTable).where(eq(usersTable.id, userId));
   if (!user?.email_verified || user.demo_workspace_id) return;
   await tx.insert(emailOutbox).values({ recipient_id: user.id, recipient: user.email, event_key: eventKey + ':' + user.id, subject, body, link }).onConflictDoNothing();
 }
 export async function notifyApplicants(tx, job, subject, body, eventKey = randomUUID()) {
-  const rows = await tx.select({ student: applications.student_id, id: applications.id }).from(applications).where(eq(applications.job_id, job.id));
+  const rows = await tx.select({ student: applications.student_id, id: applications.id }).from(applications).where(and(eq(applications.job_id, job.id), applicationScope(tx)));
   for (const row of rows) await queueEmail(tx, row.student, eventKey, subject, `${job.title} at ${job.company_name}\n\n${body}`, 'application.html?id=' + row.id);
 }
 export async function announceJob(tx, job) {
-  if (process.env.DEMO_MODE === 'true') return;
+  const [visible] = await tx.select({ id: jobs.id }).from(jobs).where(and(eq(jobs.id, job.id), jobScope(tx)));
+  if (!visible) return;
   const criteria = await tx.select().from(jobEligibility).where(eq(jobEligibility.job_id, job.id));
   const rows = await tx.select().from(studentProfiles).innerJoin(usersTable, eq(studentProfiles.user_id, usersTable.id)).where(and(isNull(usersTable.demo_workspace_id), eq(usersTable.role, 'user'), eq(usersTable.email_verified, true), eq(studentProfiles.job_email_opt_in, true)));
   for (const { student_profiles: p, users: user } of rows) {

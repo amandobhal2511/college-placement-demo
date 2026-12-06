@@ -19,7 +19,7 @@
 
 - Signup accepts valid emails from any provider, normalizes them and requires hashed six-digit OTP verification. Do not add a university-domain gate. Only operator provisioning creates staff.
 - Preserve bcrypt passwords, atomic OTP/reset consumption, account authentication versions, hashed rotating refresh tokens and session revocation.
-- Protected handlers use `authenticateUser`; role-restricted handlers also use `authorizeRole`. Preserve `loadAccount`, staff job/application scope, manager restrictions and normal/demo isolation.
+- Protected handlers use `authenticateUser`; role-restricted handlers also use `authorizeRole`. Preserve `loadAccount`, staff job/application scope, manager restrictions and historical-record quarantine.
 - Keep access/reset tokens out of browser storage. Preserve production Secure/HttpOnly/SameSite cookies, trusted-origin mutation checks, credentialed CORS and explicit proxy configuration.
 - Preserve validation, rate limits and fail-closed Redis handling. Never disable remote TLS verification; the bundled Supabase CA is public and required.
 - Keep secrets in ignored environments/provider settings, never source, logs, documentation or responses. Tests/cleanup must not connect to production PostgreSQL, Redis or SMTP.
@@ -33,16 +33,17 @@
 - Vercel uses root `index.js`/`vercel.json`, both manifests/lockfiles and the existing backend dependency-build policy. Keep frontend/API on one HTTPS origin.
 - Normal Vercel mode requires `SIMULATE_RESUME_STORAGE=true`: validate then discard PDFs; fictional downloads must remain labelled. Preserve traditional private resume storage.
 - Preserve SMTP/OTP, request-driven outbox delivery, authenticated daily maintenance and the shared quota. Do not start untracked work after a serverless response.
-- `DEMO_MODE=true` disables normal signup/login/recovery, uploads, real email and periodic workers. Preserve signed 24-hour workspaces, role switching, scoped cleanup and sample applications; never use shared unrestricted demo credentials.
-- Demo and normal private records remain scoped separately. Academic reference data is shared.
-- `migrate-deployment.mjs` requires explicit session-pooler `MIGRATION_DATABASE_URL`. The separate demo initializer refuses normal accounts; never use it on a normal database.
+- The application has one normal product mode. `DEMO_MODE` is retired: absent or literal `false` is accepted temporarily; every other value fails startup. Both entry points use this validation. `/public/config` retains transitional `demo: false`.
+- Preserve historical workspace tags and `dataScope.js` normal-account/job/application/outbox filters. Tagged accounts and cross-linked records must stay inaccessible. Do not null tags, delete historical records or change schema/migrations without separate approval. Academic reference data is shared and retained.
+- `migrate-deployment.mjs` requires explicit session-pooler `MIGRATION_DATABASE_URL`. The retired demo initializer is removed; preserve Data API restrictions on every retained table.
+- Build with `backend/scripts/build.mjs`; optional `backend/scripts/export-source.mjs` exports clean source. `.env.deployment.example` documents deployment configuration. Preserve deterministic fictional PDF generation for simulated downloads. Supabase Storage is future work, not implemented.
 - `public/` is generated. Recursive cleanup must verify this exact repository directory and reject symlinks/junctions; never delete arbitrary computed paths.
 
 ## Verification
 
 - Node 22, pnpm 11.25.0. Install root/backend with `--frozen-lockfile`; do not upgrade unrelated dependencies.
 - Local frontend uses port 5500, API 8000. Use the configured `FRONTEND_URL` hostname.
-- Run root `pnpm build`; from backend run `pnpm test`, `pnpm test:e2e`, `pnpm test:production` and `pnpm test:demo`.
-- Use isolated local services, explicit `TEST_DATABASE_URL` and local Redis DB 15 via `TEST_REDIS_URL`; run suites sequentially. Mail must be captured.
+- Run root `pnpm build`; from backend run `pnpm test`, `pnpm test:e2e`, `pnpm test:production`.
+- Disable dotenv loading for isolated tests using an intentionally nonexistent `DOTENV_CONFIG_PATH`. Never use normal PostgreSQL/Redis ports 5432/6379 for destructive tests. Use isolated local services, explicit `TEST_DATABASE_URL` and local Redis DB 15 via `TEST_REDIS_URL`; run suites sequentially. Mail must be captured.
 - `VERIFY_BACKUP_RESTORE=1` enables disposable restore checks. Leave `VERIFY_LOCAL_MIGRATION_SOURCE` unset during isolated runs; even nonempty `0` enables its normal-database comparison.
 - Review diffs, syntax, asset/import references and deployment exclusions. Do not weaken tests or claim unexecuted checks passed. Preserve operational/security logs.

@@ -10,7 +10,7 @@ import { storePasswordResetOtp , verifyPasswordResetOtp , createPasswordResetSes
 import { storeEmailVerificationOtp , verifyEmailVerificationOtp } from '../utils/emailVerification.js';
 import { queueEmail } from '../services/recruitmentService.js';
 import { clearLoginFailures } from '../middlewares/rateLimiter.js';
-import { checkDemoAccount } from '../services/demoService.js';
+import { requireNormalAccount } from '../services/dataScope.js';
 
 export async function signupController( req , res , next ){
     try{
@@ -243,7 +243,7 @@ export async function refreshTokenController(req, res, next) {
             });
         }
 
-        await checkDemoAccount(tokenRecord);
+        requireNormalAccount(tokenRecord);
 
         const rotationResult = await rotateRefreshToken(
             refreshToken,
@@ -415,7 +415,7 @@ export async function resetPasswordController(req, res, next) {
 
         await db.transaction(async tx => {
         const [current] = await tx.select().from(usersTable).where(eq(usersTable.id, resetSession.userId)).for('update');
-        if (!current || current.auth_version !== resetSession.version) throw Object.assign(new Error('Password reset session is missing or expired.'), { status: 400 });
+        if (!current || current.demo_workspace_id || current.auth_version !== resetSession.version) throw Object.assign(new Error('Password reset session is missing or expired.'), { status: 400 });
         await tx
             .update(usersTable)
             .set({

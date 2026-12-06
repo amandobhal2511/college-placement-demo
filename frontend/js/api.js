@@ -23,31 +23,9 @@ async function apiRequest(endpoint, options = {}, retry = true) { return (await 
 const post = (endpoint, body) => apiRequest(endpoint, { method: 'POST', ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
 window.portalConfigReady = apiRequest('/public/config', {}, false).then(config => {
     window.portalConfig = config;
-    if (config.demo) {
-        document.documentElement.dataset.demo = 'true';
-        const stylesheet = document.createElement('link'); stylesheet.rel = 'stylesheet'; stylesheet.href = '/css/demo.css';
-        if (location.pathname.includes('/frontend/')) stylesheet.href = '../css/demo.css';
-        document.head.append(stylesheet);
-        const mount = () => {
-            const banner = document.createElement('aside'); banner.className = 'demo-banner'; banner.setAttribute('aria-label', 'Portfolio demo');
-            banner.innerHTML = '<div><strong>Portfolio demo</strong><p>Fictional data only. No real recruitment, resume uploads or emails. Your private demo expires in 24 hours; please do not enter personal information.</p></div><div class="demo-actions"><a href="login.html">Switch role</a><button type="button" id="resetDemo">Reset my demo</button></div>';
-            (document.querySelector('.main-inner') || document.querySelector('.login-card') || document.body).prepend(banner);
-            banner.querySelector('#resetDemo').onclick = async event => {
-                const button = event.currentTarget;
-                const confirmed = await window.PortalUI?.confirm({ title: 'Reset your demo?', message: 'This removes only your demo jobs, applications and changes, then restores the sample data. Other visitors are unaffected.', confirmText: 'Reset demo', danger: true });
-                if (!confirmed) return;
-                button.disabled = true;
-                try { await post('/auth/demo', { role: document.body.dataset.role === 'admin' ? 'teacher' : 'student', reset: true }); location.href = document.body.dataset.role === 'admin' ? 'admin-dashboard.html' : 'dashboard.html'; }
-                catch (error) { banner.querySelector('p').textContent = error.message; button.disabled = false; }
-            };
-            if (/\/(signup|forgot-password|verify-email|verify-reset-otp|reset-password)\.html$/.test(location.pathname)) location.replace('login.html');
-        };
-        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true }); else mount();
-    }
     return config;
 });
 window.portalConfigReady.catch(() => {});
-window.emailOutcome = (normalText, demoText = 'Saved in this demo. No email was sent.') => window.portalConfig?.demo ? demoText : normalText;
 window.authApi = {
     signup: body => post('/auth/signup', body),
     verifyEmail: (email, otp) => post('/auth/verify-email', { email, otp }),

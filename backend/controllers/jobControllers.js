@@ -1,4 +1,4 @@
-import { accountScope } from '../services/dataScope.js';
+import { accountScope, applicationScope } from '../services/dataScope.js';
 import { and, eq, inArray } from 'drizzle-orm';
 import db from '../models/drizzle.js';
 import { jobs, jobEligibility, applications, studentProfiles, usersTable } from '../models/schema.js';
@@ -69,7 +69,7 @@ export async function changeJobStatus(req, res) {
     if (status === 'published' && existing.application_deadline && existing.application_deadline <= new Date()) fail('Set a future deadline before publishing.');
     if (status === 'published' && !existing.application_deadline) fail('Set an application deadline before publishing.');
     const reason = string(req.body?.reason, 'Reason', 2000, status === 'cancelled');
-    const candidates = await tx.select().from(applications).where(eq(applications.job_id, id)).for('update');
+    const candidates = await tx.select().from(applications).where(and(eq(applications.job_id, id), applicationScope(tx))).for('update');
     if (status === 'completed' && candidates.some(a => !finalStatuses.includes(a.status))) fail('Record final outcomes for all applications before completing recruitment.', 409);
     if (status === 'cancelled') for (const candidate of candidates.filter(a => !finalStatuses.includes(a.status))) await changeApplication(tx, candidate, 'cancelled', req.user.id, reason);
     const [updated] = await tx.update(jobs).set({ status, close_reason: ['closed', 'cancelled'].includes(status) ? reason || 'Closed by placement office' : existing.close_reason, ...(['completed', 'cancelled'].includes(status) ? { completed_at: new Date() } : {}), ...(status === 'archived' ? { archived_at: new Date() } : {}), updated_at: new Date() }).where(eq(jobs.id, id)).returning();
@@ -111,7 +111,7 @@ export async function previewJob(req, res) {
   // Preview validates question content without changing or trusting persisted IDs.
   if (Array.isArray(body.application_questions)) body.application_questions = body.application_questions.map(q => ({ ...object(q), id: undefined }));
   const { values, criteria } = await validateJob(body);
-  const profiles = await db.select({ profile: studentProfiles, email: usersTable.email }).from(studentProfiles).innerJoin(usersTable, eq(studentProfiles.user_id, usersTable.id)).where(and(eq(usersTable.role, 'user'), eq(usersTable.email_verified, true), accountScope(req.user.demo_workspace_id)));
+  const profiles = await db.select({ profile: studentProfiles, email: usersTable.email }).from(studentProfiles).innerJoin(usersTable, eq(studentProfiles.user_id, usersTable.id)).where(and(eq(usersTable.role, 'user'), eq(usersTable.email_verified, true), accountScope()));
   const preview = { ...values, status: 'published' };
   res.json({ success: true, job: values, matching_students: profiles.filter(({ profile, email }) => eligibilityFor(preview, criteria, profile).canApply).length });
 }

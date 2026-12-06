@@ -21,7 +21,7 @@ portalPage(async () => {
         input.innerHTML = allowed.map(status => `<option value="${status}">${escapeHtml(label(status))}</option>`).join('');
         if (allowed.includes(old)) input.value = old;
         input.disabled = !allowed.length; $('#bulkUpdate').disabled = !allowed.length;
-        $('#bulkHelp').textContent = allowed.length ? emailOutcome('Only status changes available to every selected applicant are listed. Each changed applicant receives their own email.', 'Only shared next steps are listed. Changes are saved in demo history; no emails are sent.') : 'These applicants have no shared next status. Review them individually or change your selection.';
+        $('#bulkHelp').textContent = allowed.length ? 'Only status changes available to every selected applicant are listed. Each changed applicant receives their own email.' : 'These applicants have no shared next status. Review them individually or change your selection.';
         const visible = filtered().slice(page * size, (page + 1) * size);
         $('#selectPage').checked = visible.length > 0 && visible.every(row => selected.has(row.application.id));
         $('#selectPage').indeterminate = visible.some(row => selected.has(row.application.id)) && !$('#selectPage').checked;
@@ -46,7 +46,7 @@ portalPage(async () => {
     $('#bulkUpdate').addEventListener('click', event => busy(event.currentTarget, async () => {
         if (!selected.size) return message('Select at least one application.', true);
         const status = bulk.querySelector('[name=bulk_status]').value;
-        if (!await PortalUI.confirm({ title: 'Update selected applications', message: `Change ${selected.size} applications to ${label(status)}? ${emailOutcome('Each affected student receives an email.', 'Demo history is updated. No emails are sent.')}`, confirmText: 'Update selected' })) return;
+        if (!await PortalUI.confirm({ title: 'Update selected applications', message: `Change ${selected.size} applications to ${label(status)}? ${'Each affected student receives an email.'}`, confirmText: 'Update selected' })) return;
         await apiRequest(`/api/admin/jobs/${id}/bulk-status`, { method: 'POST', body: JSON.stringify({ ids: [...selected], status, note: bulk.querySelector('[name=bulk_note]').value }) });
         data = await apiRequest(`/api/admin/jobs/${id}/applications`); selected.clear(); bulk.querySelector('[name=bulk_note]').value = ''; render(); message('Selected applications updated.');
     }));

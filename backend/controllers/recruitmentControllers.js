@@ -1,3 +1,4 @@
+import { applicationScope, jobScope, actorScope } from '../services/dataScope.js';
 import { and, eq, inArray } from 'drizzle-orm';
 import db from '../models/drizzle.js';
 import * as s from '../models/schema.js';
@@ -9,7 +10,7 @@ import { removeResume } from '../services/resumeStorageService.js';
 
 export async function savedJobs(req, res) {
   if (req.method === 'GET') {
-    const rows = await db.select({ job: s.jobs }).from(s.savedJobs).innerJoin(s.jobs, eq(s.savedJobs.job_id, s.jobs.id)).where(eq(s.savedJobs.student_id, req.user.id));
+    const rows = await db.select({ job: s.jobs }).from(s.savedJobs).innerJoin(s.jobs, eq(s.savedJobs.job_id, s.jobs.id)).where(and(eq(s.savedJobs.student_id, req.user.id), jobScope(db)));
     return res.json({ success: true, jobs: rows.map(({ job: { admin_id, ...job } }) => job) });
   }
   const id = uuid(req.params.id);
@@ -31,7 +32,7 @@ export async function draft(req, res) {
   for (const [id, answer] of Object.entries(answers)) { uuid(id); string(answer, 'Answer', 5000); }
   const values = { answers, cover_letter: string(body.cover_letter, 'Cover letter', 10000), updated_at: new Date() };
   await db.insert(s.applicationDrafts).values({ ...values, student_id: req.user.id, job_id: jobId }).onConflictDoUpdate({ target: [s.applicationDrafts.student_id, s.applicationDrafts.job_id], set: values });
-  res.json({ success: true, message: process.env.DEMO_MODE === 'true' ? 'Draft saved in this demo.' : 'Draft saved. Select your resume again when you return.' });
+  res.json({ success: true, message: 'Draft saved. Select your resume again when you return.' });
 }
 export async function applicationAction(req, res) {
   const id = uuid(req.params.id);
@@ -100,7 +101,7 @@ export async function bulkStatus(req, res) {
   ids.forEach(id => uuid(id));
   await db.transaction(async tx => {
     const job = await checkJobScope(req.user, uuid(req.params.id), tx);
-    const rows = await tx.select().from(s.applications).where(and(eq(s.applications.job_id, job.id), inArray(s.applications.id, ids))).orderBy(s.applications.id).for('update');
+    const rows = await tx.select().from(s.applications).where(and(eq(s.applications.job_id, job.id), inArray(s.applications.id, ids), applicationScope(tx))).orderBy(s.applications.id).for('update');
     if (rows.length !== ids.length) fail('Some selected applications are not in this job.', 409);
     for (const row of rows) requireTransition(row.status, req.body.status);
     for (const row of rows) await changeApplication(tx, row, req.body.status, req.user.id, string(req.body.note, 'Student-visible note', 2000));
@@ -114,10 +115,10 @@ export async function removeDocuments(req, res) {
   const keys = await db.transaction(async tx => {
     const job = await checkJobScope(req.user, uuid(req.params.id), tx);
     if (!['completed', 'archived'].includes(job.status) || !job.completed_at || job.completed_at > new Date(Date.now() - days * 86400000)) fail('This job is not due for a retention review.', 409);
-    const rows = await tx.select().from(s.applications).where(eq(s.applications.job_id, job.id)).for('update');
+    const rows = await tx.select().from(s.applications).where(and(eq(s.applications.job_id, job.id), applicationScope(tx))).for('update');
     // Revoke document access atomically first. Retain private keys for retryable physical cleanup.
-    await tx.update(s.applications).set({ resume_filename: null, resume_size: null, resume_url: null, profile_snapshot: null, question_answers: null, cover_letter: null, documents_removed_at: new Date() }).where(eq(s.applications.job_id, job.id));
-    if (rows.length) await tx.delete(s.internalNotes).where(inArray(s.internalNotes.application_id, rows.map(a => a.id)));
+    await tx.update(s.applications).set({ resume_filename: null, resume_size: null, resume_url: null, profile_snapshot: null, question_answers: null, cover_letter: null, documents_removed_at: new Date() }).where(and(eq(s.applications.job_id, job.id), applicationScope(tx)));
+    if (rows.length) await tx.delete(s.internalNotes).where(and(inArray(s.internalNotes.application_id, rows.map(a => a.id)), actorScope(tx, s.internalNotes.author_id)));
     await audit(tx, req.user.id, 'retention.documents_removed', job.id, { reason, count: rows.length });
     return rows;
   });

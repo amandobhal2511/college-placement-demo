@@ -33,6 +33,12 @@ try {
   assert.equal(await page.getByLabel('Email', { exact: true }).evaluate(input => input.checkValidity()), true);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
   await page.screenshot({ path: artifacts + '/signup-generic-email-mobile.png', fullPage: true });
+  await page.goto(ctx.origin + '/pages/login.html');
+  await page.locator('#loginForm').waitFor({ state: 'visible' });
+  assert.equal(await page.locator('.demo-banner, .demo-entrance, #resetDemo, [data-demo-role]').count(), 0);
+  await page.route('**/public/config', route => route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
+  await page.reload();
+  await page.getByRole('alert').filter({ hasText: 'Unable to connect to the portal' }).waitFor();
   assert.deepEqual(errors, []);
   console.log('PASS: Production CSP, homepage mobile menu, real feature content and generic-email signup UI.');
 } finally { await browser?.close(); await ctx.close(); }

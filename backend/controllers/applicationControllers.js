@@ -1,3 +1,4 @@
+import { applicationScope, actorScope } from '../services/dataScope.js';
 import { and, desc, eq } from 'drizzle-orm';
 import db from '../models/drizzle.js';
 import { applications, applicationStatusHistory, jobs, jobEligibility, usersTable, applicationDrafts, internalNotes, interviews } from '../models/schema.js';
@@ -19,12 +20,10 @@ export async function submitApplication(req, res) {
   const jobId = uuid(req.params.id);
   const body = object(req.body ?? {});
   const coverLetter = string(body.cover_letter, 'cover_letter', 10000);
-  const demo = process.env.DEMO_MODE === 'true';
-  if (demo && (body.use_sample_resume !== true || req.file)) fail('Use the sample resume in this demo. Real uploads are disabled.');
-  const metadata = demo ? { filename: 'sample-resume.pdf', size: null } : await validateResume(req.file);
-  const simulated = !demo && process.env.SIMULATE_RESUME_STORAGE === 'true';
+  const metadata = await validateResume(req.file);
+  const simulated = process.env.SIMULATE_RESUME_STORAGE === 'true';
   if (simulated) { metadata.filename = 'sample-resume.pdf'; req.file.buffer.fill(0); delete req.file.buffer; }
-  const key = demo || simulated ? null : newResumeKey();
+  const key = simulated ? null : newResumeKey();
   let fileWritten = false;
   let application;
   try { application = await db.transaction(async tx => {
@@ -43,7 +42,7 @@ export async function submitApplication(req, res) {
     const snapshot = await profileSnapshot(req.user.id, tx, profile);
     if (key) { await saveResume(req.file.buffer, key); fileWritten = true; }
     const { admin_id, ...jobSnapshot } = job;
-    const [created] = await tx.insert(applications).values({ student_id: req.user.id, job_id: jobId, cover_letter: coverLetter, profile_snapshot: snapshot, reporting_year: snapshot.graduation_year, reporting_department: snapshot.department, question_answers: answers, job_snapshot: { ...jobSnapshot, eligibility: criteria.map(({ id, job_id, ...row }) => row) }, resume_storage_key: key, resume_kind: demo ? 'sample' : simulated ? 'simulated' : 'uploaded', resume_filename: metadata.filename, resume_size: metadata.size }).returning();
+    const [created] = await tx.insert(applications).values({ student_id: req.user.id, job_id: jobId, cover_letter: coverLetter, profile_snapshot: snapshot, reporting_year: snapshot.graduation_year, reporting_department: snapshot.department, question_answers: answers, job_snapshot: { ...jobSnapshot, eligibility: criteria.map(({ id, job_id, ...row }) => row) }, resume_storage_key: key, resume_kind: simulated ? 'simulated' : 'uploaded', resume_filename: metadata.filename, resume_size: metadata.size }).returning();
     await tx.insert(applicationStatusHistory).values({ application_id: created.id, changed_by: req.user.id, old_status: null, new_status: 'pending', note: 'Application submitted.' });
     await tx.delete(applicationDrafts).where(and(eq(applicationDrafts.student_id, req.user.id), eq(applicationDrafts.job_id, jobId)));
     await queueEmail(tx, req.user.id, 'submitted:' + created.id, 'Application received: ' + job.title, `Your application for ${job.title} at ${job.company_name} was submitted successfully. You can follow its progress in the portal.`, 'application.html?id=' + created.id);
@@ -56,7 +55,7 @@ export async function submitApplication(req, res) {
 }
 
 export async function listApplications(req, res) {
-  const rows = await db.select({ application: applications, job: { id: jobs.id, title: jobs.title, company_name: jobs.company_name, location: jobs.location, status: jobs.status } }).from(applications).innerJoin(jobs, eq(applications.job_id, jobs.id)).where(eq(applications.student_id, req.user.id)).orderBy(desc(applications.updated_at));
+  const rows = await db.select({ application: applications, job: { id: jobs.id, title: jobs.title, company_name: jobs.company_name, location: jobs.location, status: jobs.status } }).from(applications).innerJoin(jobs, eq(applications.job_id, jobs.id)).where(and(eq(applications.student_id, req.user.id), applicationScope(db))).orderBy(desc(applications.updated_at));
   res.json({ success: true, applications: rows.map(row => ({ ...row, application: publicApplication(row.application) })) });
 }
 
@@ -64,13 +63,13 @@ export async function applicationDetail(req, res) {
   const admin = req.user.role === 'admin';
   const [row] = await db.select({ application: applications, job: { id: jobs.id, title: jobs.title, company_name: jobs.company_name } }).from(applications).innerJoin(jobs, eq(applications.job_id, jobs.id)).where(and(eq(applications.id, uuid(req.params.id)), ...(admin ? [] : [eq(applications.student_id, req.user.id)])));
   if (!row) fail('Application not found.', 404);
-  const history = await db.select({ id: applicationStatusHistory.id, old_status: applicationStatusHistory.old_status, new_status: applicationStatusHistory.new_status, note: applicationStatusHistory.note, created_at: applicationStatusHistory.created_at }).from(applicationStatusHistory).where(eq(applicationStatusHistory.application_id, row.application.id)).orderBy(applicationStatusHistory.created_at, applicationStatusHistory.id);
+  const history = await db.select({ id: applicationStatusHistory.id, old_status: applicationStatusHistory.old_status, new_status: applicationStatusHistory.new_status, note: applicationStatusHistory.note, created_at: applicationStatusHistory.created_at }).from(applicationStatusHistory).where(and(eq(applicationStatusHistory.application_id, row.application.id), actorScope(db, applicationStatusHistory.changed_by))).orderBy(applicationStatusHistory.created_at, applicationStatusHistory.id);
   let student;
   if (admin) {
     [student] = await db.select({ id: usersTable.id, name: usersTable.name, email: usersTable.email }).from(usersTable).where(eq(usersTable.id, row.application.student_id));
   }
   const schedule = await db.select().from(interviews).where(eq(interviews.application_id, row.application.id)).orderBy(interviews.starts_at);
-  const notes = admin ? await db.select().from(internalNotes).where(eq(internalNotes.application_id, row.application.id)).orderBy(desc(internalNotes.created_at)) : undefined;
+  const notes = admin ? await db.select().from(internalNotes).where(and(eq(internalNotes.application_id, row.application.id), actorScope(db, internalNotes.author_id))).orderBy(desc(internalNotes.created_at)) : undefined;
   res.json({ success: true, ...row, application: publicApplication(row.application), history, interviews: schedule, ...(admin ? { notes, allowed_statuses: transitions[row.application.status] || [] } : {}), ...(student ? { student } : {}) });
 }
 
@@ -78,7 +77,7 @@ export async function jobApplicants(req, res) {
   const id = uuid(req.params.id);
   const [job] = await db.select({ id: jobs.id, title: jobs.title, company_name: jobs.company_name }).from(jobs).where(eq(jobs.id, id));
   if (!job) fail('Job not found.', 404);
-  const rows = await db.select({ application: applications, student: { id: usersTable.id, name: usersTable.name, email: usersTable.email } }).from(applications).innerJoin(usersTable, eq(applications.student_id, usersTable.id)).where(eq(applications.job_id, id)).orderBy(desc(applications.applied_at));
+  const rows = await db.select({ application: applications, student: { id: usersTable.id, name: usersTable.name, email: usersTable.email } }).from(applications).innerJoin(usersTable, eq(applications.student_id, usersTable.id)).where(and(eq(applications.job_id, id), applicationScope(db))).orderBy(desc(applications.applied_at));
   res.json({ success: true, job, applicants: rows.map(row => ({ ...row, allowed_statuses: transitions[row.application.status] || [], application: publicApplication(row.application) })) });
 }
 

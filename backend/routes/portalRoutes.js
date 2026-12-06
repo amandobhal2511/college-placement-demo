@@ -6,15 +6,13 @@ import { submitApplication, listApplications, applicationDetail, jobApplicants, 
 import { resumeUpload } from '../middlewares/resumeUpload.js';
 import { studentDashboard, adminDashboard } from '../controllers/dashboardControllers.js';
 import * as recruitment from '../controllers/recruitmentControllers.js';
-import { loadAccount, scopeAdminRoutes, managerOnly } from '../middlewares/adminScope.js';
+import { loadAccount, scopePortalRoutes, managerOnly } from '../middlewares/adminScope.js';
 import db from '../models/drizzle.js';
 import { audit } from '../services/recruitmentService.js';
-import { scopeDemoRoutes, isDemo } from '../services/demoService.js';
-import { demoWriteRateLimiter } from '../middlewares/rateLimiter.js';
 
 const router = Router();
 router.use(authenticateUser);
-router.use(loadAccount, scopeDemoRoutes, scopeAdminRoutes, demoWriteRateLimiter);
+router.use(loadAccount, scopePortalRoutes);
 router.get('/me', me);
 router.get('/academics', academicReferences);
 router.get('/profile', authorizeRole('user'), readProfile);
@@ -32,11 +30,7 @@ router.post('/admin/jobs/:id/export-audit', authorizeRole('admin'), async (req, 
 router.post('/admin/jobs/:id/remove-documents', managerOnly, recruitment.removeDocuments);
 router.post('/admin/jobs/:id/:action', authorizeRole('admin'), (req, res, next) => ['publish', 'close', 'cancel', 'complete', 'archive'].includes(req.params.action) ? next() : res.status(404).json({ success: false, message: 'Unknown job action.' }), changeJobStatus);
 router.delete('/admin/jobs/:id', authorizeRole('admin'), deleteJob);
-router.post('/jobs/:id/applications', authorizeRole('user'), (req, res, next) => {
-  if (!isDemo()) return resumeUpload(req, res, next);
-  if (!req.is('application/json')) return res.status(400).json({ success: false, message: 'Real file uploads are disabled. Use the sample resume.' });
-  next();
-}, submitApplication);
+router.post('/jobs/:id/applications', authorizeRole('user'), resumeUpload, submitApplication);
 router.get('/applications', authorizeRole('user'), listApplications);
 router.get('/applications/:id', authorizeRole('user'), applicationDetail);
 router.get('/applications/:id/resume', authorizeRole('user', 'admin'), downloadResume);

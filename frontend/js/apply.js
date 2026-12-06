@@ -21,20 +21,14 @@ portalPage(async () => {
         message(reasons.join(' '), true);
     }
     const input = $('#resume');
-    const demo = window.portalConfig?.demo;
     const maxBytes = window.portalConfig?.maxResumeBytes || 5 * 1024 * 1024;
-    $('#resumeHelp').textContent = `One PDF, maximum ${maxBytes / 1024 / 1024} MB. ` + (window.portalConfig?.simulateResumeStorage ? 'Portfolio mode: your PDF is validated and discarded. Only a fictional sample can be downloaded later. Use sample information.' : 'You can choose another file before submitting.');
-    if (demo) {
-        input.required = false; input.disabled = true; input.closest('label').hidden = true;
-        $('#resumeHelp').textContent = 'Use our fictional PDF to try the workflow. No personal resume is uploaded or stored.';
-        $('#resumeFilename').innerHTML = '<label><input type="checkbox" id="sampleResume" required> Use sample resume</label> <a href="../assets/sample-resume.pdf" target="_blank" rel="noopener">Preview sample PDF</a>';
-    }
+    $('#resumeHelp').textContent = `One PDF, maximum ${maxBytes / 1024 / 1024} MB. ` + (window.portalConfig?.simulateResumeStorage ? 'Simulated resume storage: your PDF is validated and discarded. Only a fictional sample can be downloaded later. Use sample information.' : 'You can choose another file before submitting.');
     const draft = (await apiRequest(`/api/jobs/${job.id}/draft`)).draft;
     if (draft) { for (const q of questions) if (typeof draft.answers[q.id] === 'string') form.elements.namedItem('answer_' + q.id).value = draft.answers[q.id]; $('#coverLetter').value = draft.cover_letter || ''; }
     const saveDraft = document.createElement('button'); saveDraft.type = 'button'; saveDraft.className = 'portal-button secondary'; saveDraft.textContent = 'Save application draft'; submit.after(saveDraft);
     saveDraft.addEventListener('click', event => busy(event.currentTarget, async () => {
         await apiRequest(`/api/jobs/${job.id}/draft`, { method: 'PUT', body: JSON.stringify({ answers: Object.fromEntries(questions.map(q => [q.id, form.elements.namedItem('answer_' + q.id).value])), cover_letter: $('#coverLetter').value }) });
-        message(demo ? 'Draft saved in your demo.' : 'Draft saved. Select your resume again when you return.');
+        message('Draft saved. Select your resume again when you return.');
     }));
     input.addEventListener('change', () => {
         const file = input.files[0];
@@ -45,7 +39,7 @@ portalPage(async () => {
     form.addEventListener('submit', event => {
         event.preventDefault();
         busy(submit, async () => {
-            if (!await PortalUI.confirm({ title: 'Review and submit application', message: `${job.title} at ${job.company_name}\nResume: ${demo ? 'Fictional sample PDF' : input.files[0]?.name || 'No file selected'}\n\n${demo ? 'This sample application stays in your temporary demo. No email will be sent.' : 'Check your profile and answers before submitting. Your submitted details will be saved as a permanent snapshot for this recruitment round.'}`, confirmText: 'Submit application' })) return;
+            if (!await PortalUI.confirm({ title: 'Review and submit application', message: `${job.title} at ${job.company_name}\nResume: ${input.files[0]?.name || 'No file selected'}\n\n${'Check your profile and answers before submitting. Your submitted details will be saved as a permanent snapshot for this recruitment round.'}`, confirmText: 'Submit application' })) return;
             const answers = Object.fromEntries(questions.map(q => [q.id, form.elements.namedItem('answer_' + q.id).value]));
             const body = new FormData();
             body.set('resume', input.files[0]);
@@ -54,7 +48,7 @@ portalPage(async () => {
             body.set('profile_version', saved.profile.updated_at);
             body.set('form_version', job.updated_at);
             message('Submitting your application…');
-            const result = await apiRequest(`/api/jobs/${job.id}/applications`, { method: 'POST', body: demo ? JSON.stringify({ use_sample_resume: true, answers, cover_letter: $('#coverLetter').value, profile_version: saved.profile.updated_at, form_version: job.updated_at }) : body });
+            const result = await apiRequest(`/api/jobs/${job.id}/applications`, { method: 'POST', body });
             location.href = 'application.html?id=' + result.application.id;
         });
     });

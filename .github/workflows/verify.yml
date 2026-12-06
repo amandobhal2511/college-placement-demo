@@ -42,6 +42,5 @@ jobs:
       - run: pnpm --dir backend test
       - run: pnpm --dir backend test:e2e
       - run: pnpm --dir backend test:production
-      - run: pnpm --dir backend test:demo
       - run: pnpm audit --prod
       - run: pnpm --dir backend audit --prod

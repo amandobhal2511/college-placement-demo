@@ -23,7 +23,6 @@ export async function scheduledMaintenance(req, res) {
   const actual = req.get('authorization') || '';
   const valid = expected && Buffer.byteLength(actual) === Buffer.byteLength('Bearer ' + expected) && timingSafeEqual(Buffer.from(actual), Buffer.from('Bearer ' + expected));
   if (!valid) return res.status(401).json({ success: false, message: 'Unauthorized.' });
-  if (process.env.DEMO_MODE === 'true') return res.json({ success: true, skipped: true });
   await maintainRecruitment();
   if (emailDeliveryEnabled()) await deliverEmails({ limit: 3 });
   res.json({ success: true });

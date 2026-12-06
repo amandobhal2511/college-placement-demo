@@ -34,7 +34,7 @@ app.use(cors({
 
 app.use(cookieParser());
 
-app.use(express.json({ limit: process.env.DEMO_MODE === 'true' ? '32kb' : '100kb', inflate: false }));
+app.use(express.json({ limit: '100kb', inflate: false }));
 
 // Cookie-authenticated mutations must originate from the trusted frontend.
 app.use((req, res, next) => {
@@ -45,7 +45,7 @@ app.use((req, res, next) => {
     next();
 });
 
-app.get('/public/config', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ demo: process.env.DEMO_MODE === 'true', simulateResumeStorage: process.env.SIMULATE_RESUME_STORAGE === 'true', maxResumeBytes }); });
+app.get('/public/config', (_req, res) => { res.set('Cache-Control', 'no-store'); res.json({ demo: false, simulateResumeStorage: process.env.SIMULATE_RESUME_STORAGE === 'true', maxResumeBytes }); });
 app.get('/health', (_req, res) => res.json({ success: true }));
 app.use(redisRequestConnection);
 app.get('/internal/maintenance', scheduledMaintenance);

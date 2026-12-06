@@ -48,6 +48,8 @@ try {
   async function login(page, email, target) {
     await page.goto(base + 'login.html');
     await page.locator('#email').fill(email);
+    assert.equal(await page.locator('.demo-banner, .demo-entrance, #resetDemo, [data-demo-role]').count(), 0);
+    assert.equal(await page.locator('#loginForm').isVisible(), true);
     await page.locator('#password').fill(password);
     await page.locator('#loginForm [type=submit]').click();
     await page.waitForURL('**/' + target);

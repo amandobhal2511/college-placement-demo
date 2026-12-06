@@ -33,6 +33,7 @@ export async function findRefreshToken(token) {
             sessionId: refreshTokens.sessionId,
             role: usersTable.role,
             auth_version: usersTable.auth_version,
+            email_verified: usersTable.email_verified,
             demo_workspace_id: usersTable.demo_workspace_id,
             expiresAt: refreshTokens.expiresAt,
         })

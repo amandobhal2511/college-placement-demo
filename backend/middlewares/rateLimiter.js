@@ -27,7 +27,4 @@ export const forgotPasswordRateLimiter = rateLimit('forgot', 3, 600, email);
 export const verifyResetOtpRateLimiter = rateLimit('reset-otp', 5, 600, email);
 export const refreshRateLimiter = rateLimit('refresh', 300, 600);
 export const resetRateLimiter = rateLimit('reset', 30, 600);
-export const demoEntryRateLimiter = rateLimit('demo-entry', 30, 3600);
-const demoWriteBudget = rateLimit('demo-write', 100, 86400, req => req.user.demo_workspace_id);
-export const demoWriteRateLimiter = (req, res, next) => process.env.DEMO_MODE === 'true' && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) ? demoWriteBudget(req, res, next) : next();
 export const clearLoginFailures = email => redis.del(`limit:login-account:${digest(email)}`);

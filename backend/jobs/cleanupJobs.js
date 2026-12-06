@@ -1,3 +1,4 @@
+import { accountScope } from '../services/dataScope.js';
 import cron from "node-cron";
 
 import db from "../models/drizzle.js";
@@ -19,6 +20,7 @@ cron.schedule("0 2 * * *", async () => {
             .delete(usersTable)
             .where(
                 and(
+                    accountScope(),
                     eq(usersTable.email_verified, false),
                     lt(usersTable.created_at, userCutoff)
                 )

@@ -1,6 +1,6 @@
 # Deployment and operations
 
-This runbook covers the existing normal and isolated-demo modes. University adoption remains subject to operational review; simulated resume storage is for evaluation, not real document retention.
+This runbook covers the single normal application on local/traditional hosting and Vercel. University adoption remains subject to operational review; simulated resume storage is for evaluation, not real document retention.
 
 ## Local setup and operator commands
 
@@ -11,7 +11,7 @@ Install root/backend dependencies with the frozen-lock commands in [README.md](.
 | `DATABASE_URL`, `REDIS_URL` | Local PostgreSQL and Redis connections |
 | `JWT_SECRET` | Private random secret; production requires at least 32 characters |
 | `FRONTEND_URL`, `PORT` | `http://localhost:5500`; API defaults to `8000` |
-| `NODE_ENV`, `DEMO_MODE` | `development`; `false` for normal mode |
+| `NODE_ENV` | `development` locally; `production` on the deployed host |
 | `SIMULATE_RESUME_STORAGE` | `false` for private local PDFs, `true` to exercise simulation |
 | `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Approved SMTP credentials/sender for actual email |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` | Optional custom SMTP; without a host, transport uses Gmail |
@@ -43,7 +43,7 @@ The catalogue import preserves existing records. Its JSON shape is:
 ]
 ```
 
-Without catalogue entries, students cannot complete required profile selections. `backend/catalogue.json` is operator input excluded from Git/deployment. Shared demo catalogue entries are fictional and should not be mistaken for approved university academics.
+Without catalogue entries, students cannot complete required profile selections. `backend/catalogue.json` is operator input excluded from Git/deployment. Historical fictional catalogue entries are fictional and should not be mistaken for approved university academics.
 
 Supply `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD` and `ADMIN_SCOPE` securely in the operator environment, then run `pnpm provision:admin`. Passwords must be at least 12 characters and at most 72 bytes. Scope defaults to `assigned`; `all` is a placement manager. Provisioning refuses to overwrite an existing account. Never put staff passwords in Git or Vercel runtime settings.
 
@@ -63,14 +63,14 @@ The existing source repository is [college-placement-demo](https://github.com/am
 | SMTP | Real verification/recovery and recruitment mail in normal mode |
 | Private disk on a traditional host | Real resume storage when simulation is disabled |
 
-Vercel normal mode does not persist uploaded PDFs. Validated bytes are discarded; authorized sample downloads are clearly labelled fictional. Mode/storage information comes from `/public/config`. Demo mode never accepts a real upload or sends mail.
+Vercel normal mode does not persist uploaded PDFs. Validated bytes are discarded; authorized sample downloads are clearly labelled fictional. Storage information comes from `/public/config`, which temporarily retains `demo: false` for old frontend compatibility. There is no demo entrance or sample-submission bypass.
 
-Set variables server-side, using provider settings or ignored `.env.demo.local`; never expose secrets through frontend-prefixed variables. `.env.demo.example` lists safe names/placeholders.
+Set variables server-side, using provider settings or ignored `.env.demo.local`; never expose secrets through frontend-prefixed variables. `.env.deployment.example` lists safe names/placeholders.
 
 | Variable | Normal Vercel value/purpose |
 | --- | --- |
 | `NODE_ENV` | `production` |
-| `DEMO_MODE` | `false` |
+| `DEMO_MODE` (legacy only) | Remove it, or temporarily use literal `false`; every other value fails startup |
 | `SIMULATE_RESUME_STORAGE` | `true`, required on Vercel |
 | `FRONTEND_URL` | Exact deployed HTTPS origin |
 | `DATABASE_URL` | Supabase transaction pooler, port **6543** |
@@ -105,17 +105,19 @@ node --env-file=.env.demo.local backend/scripts/migrate-deployment.mjs
 
 This helper applies additive Drizzle migrations, enables RLS and restricts Supabase `anon`/`authenticated` Data API roles because Express owns authorization. Role changes affect the public schema; use the intended dedicated portal database. Preserve all SQL/snapshots and legacy-baseline reconciliation.
 
-`migrate-demo.mjs` is separately guarded for an empty demo-only database and refuses normal accounts/unrelated schemas. It is not a substitute for the normal helper. The existing workspace migration adds workspace/auth-version/resume-kind fields; simulation uses that existing column. Cleanup introduces no schema migration.
+The demo-specific initializer has been removed. Use only `migrate-deployment.mjs` for deployment upgrades. All existing SQL migrations and snapshots remain unchanged, including the workspace migration: it also added the required authentication-version and resume-kind columns. This removal phase changes no schema.
 
-## Isolated demo mode
+## Historical data and retired configuration
 
-Set `DEMO_MODE=true` and redeploy; normal baseline settings may remain. Guards suppress queue creation and SMTP even when delivery is enabled. Normal signup/login/recovery are unavailable; signed HttpOnly workspace cookies allow student/teacher switching without shared passwords.
+`DEMO_MODE` no longer selects a product mode. Startup accepts an absent value or literal `false`; `true`, an empty string and invalid values fail with a clear error through both entry points. Review provider settings before an authorized release; do not silently deploy over a legacy enabled setting. `NODE_ENV`, `VERCEL` and `SIMULATE_RESUME_STORAGE` retain their separate purposes.
 
-Each workspace has a fictional student, assigned-scope teacher, three jobs and a sample application. Allocation/reset is serialized with a PostgreSQL advisory lock. Access lasts 24 hours; later entry cleans expired tagged records. Reset affects only the signed caller's workspace. Cap: 30 workspaces; entry: 30/IP/hour; writes: 100/workspace/24 hours. These limits do not guarantee provider quota availability.
+The workspace table, user tags, foreign keys, indexes and historical `resume_kind=sample` metadata remain unchanged. Tagged users cannot authenticate, refresh or recover access. Normal account/job/application filters exclude historical records and deliberately cross-linked applications from direct endpoints, lists, dashboards, previews and maintenance. Assigned staff and manager authorization still apply. Notes and history attributed to tagged actors remain hidden; normal document retention preserves quarantined notes.
 
-Applications use `resume_kind=sample` and JSON `use_sample_resume: true`; multipart uploads are rejected. Normal Vercel simulation uses `resume_kind=simulated`. Both serve only the authorized fictional sample. Traditional uploaded resumes and original snapshots retain their separate behavior.
+Queued email is filtered before claiming: recipients must still be verified normal accounts with the same stored email address. Application/job links must resolve to accessible normal records, and application recipients must own the application. Missing, tagged, mismatched or unsupported-link messages remain untouched rather than being delivered, deleted or retried indefinitely. A later authorized operations review must resolve these retained rows. Normal welcome links and linkless messages are supported.
 
-Switching back to `DEMO_MODE=false` excludes demo private records without deleting normal accounts. Catalogue references are shared and can contain clearly named fictional demo courses. No periodic worker runs in demo mode; query/submission checks still enforce deadlines.
+No workspace expiry or reset cleanup remains. Do not clear `demo_workspace_id` or delete historical records. Shared fictional academic entries remain unchanged and may appear in selectors. Review their references separately before any approved data cleanup. Never rewrite applied migration history.
+
+`resume_kind=simulated` still validates and discards a multipart PDF; `uploaded` retains actual private storage. Historical `sample` metadata is never relabelled. The shared fictional PDF accurately explains discarded uploads. Private Supabase Storage will be integrated in a separate phase; it is not implemented here.
 
 ## Authentication and email operations
 
@@ -123,7 +125,7 @@ Email OTPs are hashed and compared before atomic Redis consumption. Reset sessio
 
 OTP/recovery sends are awaited. Successful qualifying Vercel requests, including verification, await up to **two** outbox messages. Sends have a 12-second deadline. Failed delivery leaves the business change committed and queues backoff; six failed attempts mark a message failed. Daily quota exhaustion defers queued mail without exhausting retry attempts. SMTP acceptance does not establish inbox receipt.
 
-`GET /internal/maintenance` is scheduled at `0 4 * * *` UTC in `vercel.json`, authenticated by `Authorization: Bearer <CRON_SECRET>`. Unauthorized requests return 401; demo mode skips work. Each invocation processes bounded recruitment batches and up to **three** emails. Maintenance currently runs before delivery, so its failure prevents that invocation's mail drain.
+`GET /internal/maintenance` is scheduled at `0 4 * * *` UTC in `vercel.json`, authenticated by `Authorization: Bearer <CRON_SECRET>`. Unauthorized requests return 401. Each invocation processes bounded recruitment batches and up to **three** emails. Maintenance currently runs before delivery, so its failure prevents that invocation's mail drain.
 
 Daily scheduling and low-traffic request-driven delivery do not provide exact-time reminders or high-volume throughput. Notification traffic shares the OTP quota. Inactive-account and private-disk cleanup are not scheduled on Vercel. These limitations need an operational decision before university use. Provider limits can change; review [cron limits](https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing) and [function limits](https://vercel.com/docs/functions/limitations) before rollout.
 
@@ -131,7 +133,7 @@ The application caps Vercel PDFs at **4 MB** and traditional-host PDFs at **5 MB
 
 ## Traditional hosting and recovery
 
-Run `backend/server/server.js` behind one HTTPS origin serving frontend/API. Configure real SMTP, `EMAIL_DELIVERY_ENABLED=true`, `EMAIL_TEST_CAPTURE=false`, private database/Redis connections, a strong JWT secret, exact proxy trust, durable private resume storage and backups. Disable simulation only where persistent private storage exists. The continuous worker handles mail/lifecycle updates outside demo/serverless mode; deadlines remain enforced immediately by the API.
+Run `backend/server/server.js` behind one HTTPS origin serving frontend/API. Configure real SMTP, `EMAIL_DELIVERY_ENABLED=true`, `EMAIL_TEST_CAPTURE=false`, private database/Redis connections, a strong JWT secret, exact proxy trust, durable private resume storage and backups. Disable simulation only where persistent private storage exists. The continuous worker handles mail/lifecycle updates on traditional hosting; deadlines remain enforced immediately by the API.
 
 For consistent backups, stop every API/worker process, set `BACKUP_OFFLINE_CONFIRMED=true`, then run `pnpm backup` from backend. `BACKUP_DIR` may override the destination and `PG_DUMP_PATH` may identify PostgreSQL client tools. Keep the database dump, resume directory and complete manifest together in encrypted, access-controlled storage. Restore into a clean database before restarting and verify records and documents.
 
@@ -139,7 +141,7 @@ Automatic archiving/retention review defaults to disabled. Removing documents or
 
 ## Verification
 
-Run the isolated API and three browser suites described in [README.md](../README.md#verification). They cover authentication, eligibility, snapshots, real/simulated/sample resumes, status transitions, delete/close behavior, mode isolation, mail capture, cron authorization and Redis outage recovery. Run suites sequentially; Redis DB 15 is reserved.
+Run the isolated API and two browser suites described in [README.md](../README.md#verification). They cover authentication, eligibility, snapshots, private/simulated resumes and historical metadata, status transitions, delete/close behavior, historical-data quarantine, mail capture, cron authorization and Redis outage recovery. Run suites sequentially; Redis DB 15 is reserved.
 
 - `VERIFY_BACKUP_RESTORE=1` enables disposable backup/restore. `TEST_POSTGRES_CONTAINER` selects the isolated container if its project name differs from the documented default.
 - Leave `VERIFY_LOCAL_MIGRATION_SOURCE` **unset** for isolated checks. Any nonempty value, even `0`, enables a read-only comparison against `DATABASE_URL`; use it only with explicit authorization for the intended normal local database.
@@ -157,18 +159,26 @@ It also records controlled live normal-mode checks for OTP/resend/welcome/reset 
 
 Use this clean repository. `main` is production, `development` integration; prepare reviewed changes on feature branches. Do not publish or change branches/settings during cleanup. Before an authorized release, run frozen installs, build, isolated regressions and inspect the exact diff for secrets/private data. The connected Vercel project redeploys production pushes; environment changes require redeployment.
 
-The optional `backend/scripts/export-demo.mjs` produces an allowlisted copy under ignored `.local-test/` without history/private data. It is not needed to deploy this clean clone. Keep its allowlist aligned with repository documentation.
+The optional `backend/scripts/export-source.mjs` produces an allowlisted copy under ignored `.local-test/` without history/private data. It is not needed to deploy this clean clone. Keep its allowlist aligned with repository documentation.
 
 The old repository history contained credentials. Do not import that history or reuse exposed credentials; rotation remains a separate authorized operator task, not part of this cleanup. Never publish archives, private environments, uploads or backups.
 
 For a separately authorized live check, use controlled addresses/fictional records:
 
-- Check `/health` and mode/upload settings in `/public/config`.
+- Check `/health` and upload settings in `/public/config`.
 - Verify signup, OTP/resend, login/logout and password recovery; record mailbox receipt separately from SMTP acceptance.
 - Check anonymous rejection at `/api/me`, student/staff permissions and application ownership.
 - Provision staff privately, publish an eligible job and apply; reject damaged/oversized files and verify authorized, labelled sample downloads in simulation.
 - Verify eligibility/opt-in announcement recipients, status mail, 409 deletion protection and separate closing.
 - Confirm unauthorized maintenance returns 401 and inspect authenticated scheduled runs/outbox retries.
-- Test demo isolation/reset/no-mail in a controlled environment, then preserve the intended deployed mode.
+- Confirm retired demo entry is unavailable and tagged historical accounts/records remain inaccessible in an isolated test environment.
 
 Do not enter passwords, OTPs or connection values into documentation, logs or chat.
+
+## Normal-only cutover and rollback
+
+Phase 4 is a local source change only: no deployment, provider configuration, production database access or historical-data cleanup is authorized by that phase. Keep the existing repository/project/hostname.
+
+For a separately approved release, run the complete isolated verification, review legacy `DEMO_MODE`, confirm SMTP/cron and `SIMULATE_RESUME_STORAGE=true`, and review quarantined outbox/catalogue records. No migration is needed for this code transition. Rollback uses the previous application version with `DEMO_MODE=false`; do not reactivate temporary workspaces. Existing normal sessions keep the same cookie/token format.
+
+The normal workflow still does not retain actual PDFs on Vercel. Daily cron and request-driven mail retain their throughput/timing limitations. This refactor does not establish university production readiness or implement durable cloud storage.

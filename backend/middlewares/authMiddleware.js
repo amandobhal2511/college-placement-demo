@@ -2,7 +2,7 @@ import db from '../models/drizzle.js';
 import { eq } from 'drizzle-orm';
 import { usersTable } from '../models/schema.js';
 import { verifyAccessToken } from '../utils/jwt.js';
-import { checkDemoAccount } from '../services/demoService.js';
+import { requireNormalAccount } from '../services/dataScope.js';
 
 export async function userAlreadyExisting( req , res , next ){
     try{
@@ -38,7 +38,7 @@ export async function authenticateUser(req, res, next) {
         const decoded = verifyAccessToken(token);
         const [account] = await db.select().from(usersTable).where(eq(usersTable.id, decoded.sub));
         if (!account?.email_verified || account.auth_version !== (decoded.version ?? 0)) throw new Error('Session revoked');
-        await checkDemoAccount(account);
+        requireNormalAccount(account);
 
         req.user = {
             id: decoded.sub,

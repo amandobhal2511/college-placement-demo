@@ -13,8 +13,7 @@
     "provision:admin": "node scripts/provision-admin.js",
     "import:academics": "node scripts/import-academics.js",
     "frontend": "node scripts/serve-frontend.js",
-    "test:demo": "node tests/demo-browser.mjs",
-    "build:demo": "node scripts/build-demo.mjs"
+    "build": "node scripts/build.mjs"
   },
   "keywords": [],
   "author": "",

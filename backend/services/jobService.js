@@ -1,7 +1,7 @@
 import { jobScope } from './dataScope.js';
 import { and, desc, eq, ilike, inArray, or } from 'drizzle-orm';
 import db from '../models/drizzle.js';
-import { jobs, jobEligibility, applications, usersTable } from '../models/schema.js';
+import { jobs, jobEligibility, applications } from '../models/schema.js';
 import { getProfile, profileCompletion, validateAcademics } from './academicService.js';
 import { fail, object, string } from '../utils/validation.js';
 import { validateQuestions } from './questionService.js';
@@ -79,14 +79,8 @@ export async function attachJobDetails(rows, userId, connection = db) {
 }
 
 export async function listJobs(query, userId, admin = false, connection = db) {
-  const conditions = [];
-  if (process.env.DEMO_MODE !== 'true') conditions.push(jobScope(connection));
+  const conditions = [jobScope(connection)];
   if (!admin) conditions.push(eq(jobs.status, 'published'));
-  if (!admin && process.env.DEMO_MODE === 'true') {
-    const [student] = await connection.select().from(usersTable).where(eq(usersTable.id, userId));
-    if (!student?.demo_workspace_id) return [];
-    conditions.push(inArray(jobs.admin_id, connection.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.demo_workspace_id, student.demo_workspace_id))));
-  }
   if (admin && userId) conditions.push(eq(jobs.admin_id, userId));
   if (query.q) {
     const q = string(query.q, 'search', 200, true).replace(/[\\%_]/g, '\\$&');

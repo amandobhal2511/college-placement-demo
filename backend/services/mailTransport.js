@@ -4,12 +4,10 @@ import { reserveMail } from './mailBudget.js';
 
 export const escapeMail = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 export function createMailTransport() {
-  if (process.env.DEMO_MODE === 'true') throw new Error('Email delivery is disabled in demo mode.');
   if (process.env.EMAIL_TEST_CAPTURE === 'true' && process.env.NODE_ENV !== 'production') return nodemailer.createTransport({ jsonTransport: true });
   return nodemailer.createTransport({ ...(process.env.SMTP_HOST ? { host: process.env.SMTP_HOST, port: Number(process.env.SMTP_PORT || 587), secure: process.env.SMTP_SECURE === 'true' } : { service: 'gmail' }), auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }, connectionTimeout: 15000, socketTimeout: 30000 });
 }
 export async function sendPortalMail({ to, subject, text, link, messageId }) {
-  if (process.env.DEMO_MODE === 'true') throw new Error('Email delivery is disabled in demo mode.');
   await reserveMail();
   const name = (process.env.UNIVERSITY_NAME || 'Doon University') + ' Placement Portal';
   const base = process.env.FRONTEND_URL || 'http://localhost:5500';
