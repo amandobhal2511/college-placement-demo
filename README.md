@@ -15,7 +15,7 @@ The project is being evaluated for potential university adoption. It has **not**
 - Email verification/recovery and queued welcome, application, recruitment and reminder messages.
 - Responsive student/staff dashboards, loading indicators, form feedback and confirmation dialogs.
 
-Job deletion requires confirmation with the title and company. Cancel leaves the job unchanged. Jobs with applications return **409** and must be closed separately to preserve history. Rejected applications require an explicit reasoned reopening. Withdrawal preserves history and does not allow a second application to the same round. Publishing requires a future deadline; deadlines immediately block late submissions. Duplicating creates a draft without applicants, and completing recruitment requires final outcomes.
+Job deletion requires confirmation with the title and company. Cancel leaves the job unchanged. Jobs with applications return **409**. Use **Close Job** to stop new applications and preserve history. Rejected applications require an explicit reasoned reopening. Withdrawal preserves history and does not allow a second application to the same round. Publishing requires a future deadline; deadlines immediately block late submissions. Duplicating creates a draft without applicants, and completing recruitment requires final outcomes.
 
 There is no Reports screen, Companies & Emails screen or in-app notification feed. Dashboard counts, CSV exports and application history remain available.
 
@@ -28,9 +28,9 @@ The application has one normal product mode. Registration, verified accounts and
 | Traditional/local | Signup/OTP, recovery, staff provisioning and queued email | Private persistent PDFs unless simulation is explicitly enabled |
 | Vercel | Same authentication; bounded request-driven email and authenticated daily maintenance | Validated PDFs are discarded; authorized downloads are clearly labelled fictional |
 
-`SIMULATE_RESUME_STORAGE` is independent of hosting configuration and must remain `true` on Vercel. Private Supabase Storage is a future approved direction, **not implemented** in this phase.
+`SIMULATE_RESUME_STORAGE` is independent of hosting configuration and must remain `true` on Vercel. Private Supabase Storage is deferred.
 
-Historical workspace records remain in the existing schema but cannot authenticate or appear in normal recruitment workflows. Shared academic catalogue entries are preserved. No workspace creation, reset, role-switching or sample-submission endpoint remains. Database cleanup needs separate approval.
+Historical workspace records remain isolated from sign-in and recruitment workflows. Shared fictional catalogue entries can still appear in selectors because existing records reference them.
 
 `DEMO_MODE` is retired: absent or literal `false` is accepted; `true`, empty and other values fail startup clearly. `/public/config` temporarily retains `demo: false` for compatibility alongside `simulateResumeStorage` and `maxResumeBytes`.
 
@@ -64,7 +64,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 docker compose up -d
 ```
 
-Configure the ignored `backend/.env` for **local** PostgreSQL/Redis, a private JWT secret and the intended email mode. Use `FRONTEND_URL=http://localhost:5500`; normal mode needs an approved SMTP account for actual inbox delivery. See the [local setup and operator instructions](docs/DEPLOYMENT.md#local-setup-and-operator-commands) for configuration, academic catalogue and staff provisioning steps.
+Configure the ignored `backend/.env` for **local** PostgreSQL and Redis, a private JWT secret and `FRONTEND_URL=http://localhost:5500`. Use `EMAIL_TEST_CAPTURE=true` in development to prevent real email delivery. See the [local setup and operator instructions](docs/DEPLOYMENT.md#local-setup-and-operator-commands) for catalogue import and staff provisioning.
 
 ```powershell
 # From backend/, after local configuration
@@ -87,12 +87,12 @@ Vercel serves frontend and API on one HTTPS origin. PostgreSQL, Redis and SMTP r
 
 ## Verification
 
-Use the separate disposable services below, never a normal or hosted database. Tests create temporary databases, reserve Redis DB 15 and capture mail; run suites sequentially.
+Run these commands from the repository root in a fresh PowerShell session without production connection or SMTP settings. The suites use disposable loopback PostgreSQL and Redis, reserve Redis DB 15 and capture mail where exercised. Run them sequentially.
 
 ```powershell
 cd backend
-docker compose -p college-portal-test -f docker-compose.test.yml up -d --wait
-$env:DOTENV_CONFIG_PATH=Join-Path (Get-Location) '..\.local-test\no-env-for-tests'
+docker compose --env-file .env.example -p college-portal-test -f docker-compose.test.yml up -d --wait
+$env:DOTENV_CONFIG_PATH = Join-Path (Get-Location) '../.local-test/no-env-for-tests'
 # This intentionally nonexistent path prevents loading your normal .env.
 Remove-Item Env:VERIFY_LOCAL_MIGRATION_SOURCE,Env:DEMO_MODE,Env:VERCEL -ErrorAction SilentlyContinue
 $env:SIMULATE_RESUME_STORAGE='false'
@@ -101,9 +101,11 @@ $env:TEST_REDIS_URL='redis://127.0.0.1:56379/15'
 pnpm test
 pnpm test:e2e
 pnpm test:production
+# When finished, remove only the disposable test services.
+docker compose --env-file .env.example -p college-portal-test -f docker-compose.test.yml down
 ```
 
-Browser tests use installed Chrome or `BROWSER_EXECUTABLE`. Screenshots are ignored under `test-results/`. Optional backup/restore and schema-comparison checks, CI differences and historical results are in the [verification section](docs/DEPLOYMENT.md#verification).
+The production browser suite defaults to Chrome at its standard Windows path. Set `BROWSER_EXECUTABLE` to an installed Chrome or Chromium executable when using a different path or OS. Screenshots are ignored under `test-results/`. Optional backup/restore and schema-comparison checks, CI differences and historical results are in the [verification section](docs/DEPLOYMENT.md#verification).
 
 ## Adoption decisions still pending
 

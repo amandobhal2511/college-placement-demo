@@ -28,14 +28,15 @@
 - Keep archive/retention periods disabled unless explicitly configured. Keep `REQUIRE_STUDENT_VERIFICATION=false` until an approved verification workflow exists.
 - Reports, Companies & Emails and an in-app feed are not implemented. Legacy fields/tables are not permission to remove schema or stored data.
 
-## Modes and deployment
+## Deployment and data operations
 
 - Vercel uses root `index.js`/`vercel.json`, both manifests/lockfiles and the existing backend dependency-build policy. Keep frontend/API on one HTTPS origin.
-- Normal Vercel mode requires `SIMULATE_RESUME_STORAGE=true`: validate then discard PDFs; fictional downloads must remain labelled. Preserve traditional private resume storage.
+- Vercel requires `SIMULATE_RESUME_STORAGE=true`: validate then discard PDFs; fictional downloads must remain labelled. Preserve traditional private resume storage.
 - Preserve SMTP/OTP, request-driven outbox delivery, authenticated daily maintenance and the shared quota. Do not start untracked work after a serverless response.
-- The application has one normal product mode. `DEMO_MODE` is retired: absent or literal `false` is accepted temporarily; every other value fails startup. Both entry points use this validation. `/public/config` retains transitional `demo: false`.
+- Remove the retired `DEMO_MODE` setting. Both entry points accept absence or literal `false` for compatibility. `/public/config` retains `demo: false`.
 - Preserve historical workspace tags and `dataScope.js` normal-account/job/application/outbox filters. Tagged accounts and cross-linked records must stay inaccessible. Do not null tags, delete historical records or change schema/migrations without separate approval. Academic reference data is shared and retained.
-- `migrate-deployment.mjs` requires explicit session-pooler `MIGRATION_DATABASE_URL`. The retired demo initializer is removed; preserve Data API restrictions on every retained table.
+- `migrate-deployment.mjs` requires explicit session-pooler `MIGRATION_DATABASE_URL`. Preserve Data API restrictions on every retained table. Review the actual ledger before running a production migration.
+- The reviewed `backend/catalogue.json` is operator input excluded from Git and deployment. Catalogue writes require separate authorization and a verified backup. Preserve referenced UUIDs and historical snapshots.
 - Build with `backend/scripts/build.mjs`; optional `backend/scripts/export-source.mjs` exports clean source. `.env.deployment.example` documents deployment configuration. Preserve deterministic fictional PDF generation for simulated downloads. Supabase Storage is future work, not implemented.
 - `public/` is generated. Recursive cleanup must verify this exact repository directory and reject symlinks/junctions; never delete arbitrary computed paths.
 
@@ -44,6 +45,6 @@
 - Node 22, pnpm 11.25.0. Install root/backend with `--frozen-lockfile`; do not upgrade unrelated dependencies.
 - Local frontend uses port 5500, API 8000. Use the configured `FRONTEND_URL` hostname.
 - Run root `pnpm build`; from backend run `pnpm test`, `pnpm test:e2e`, `pnpm test:production`.
-- Disable dotenv loading for isolated tests using an intentionally nonexistent `DOTENV_CONFIG_PATH`. Never use normal PostgreSQL/Redis ports 5432/6379 for destructive tests. Use isolated local services, explicit `TEST_DATABASE_URL` and local Redis DB 15 via `TEST_REDIS_URL`; run suites sequentially. Mail must be captured.
+- Follow the isolated test commands in [README.md](README.md#verification). Use explicit test database and Redis endpoints on ports 55432 and 56379, Redis DB 15, and an intentionally nonexistent `DOTENV_CONFIG_PATH`. Run suites sequentially with captured mail.
 - `VERIFY_BACKUP_RESTORE=1` enables disposable restore checks. Leave `VERIFY_LOCAL_MIGRATION_SOURCE` unset during isolated runs; even nonempty `0` enables its normal-database comparison.
 - Review diffs, syntax, asset/import references and deployment exclusions. Do not weaken tests or claim unexecuted checks passed. Preserve operational/security logs.
