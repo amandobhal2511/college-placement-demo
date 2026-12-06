@@ -1,9 +1,14 @@
-import { mkdir, cp, writeFile, readdir } from 'node:fs/promises';
+import { mkdir, cp, writeFile, readdir, lstat, realpath, rm } from 'node:fs/promises';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 
 const root = new URL('../../', import.meta.url);
 const pdf = await PDFDocument.create();
+// Fixed metadata keeps the fictional fixture byte-identical across builds.
+const fixtureDate = new Date('2026-12-02T00:00:00.000Z');
+pdf.setCreationDate(fixtureDate);
+pdf.setModificationDate(fixtureDate);
 pdf.setTitle('Fictional sample resume - Placement Portal Demo');
 pdf.setAuthor('Placement Portal Demo');
 const page = pdf.addPage([595, 842]);
@@ -34,6 +39,16 @@ line('This PDF does not represent a real applicant.', 12, true);
 line('No personal resume was uploaded or stored by this demo.');
 await writeFile(new URL('frontend/assets/sample-resume.pdf', root), await pdf.save());
 const destination = new URL('public/', root);
+const rootPath = await realpath(fileURLToPath(root));
+const outputPath = path.resolve(fileURLToPath(destination));
+// Only the repository's generated public directory may be removed. Refuse
+// symlinks/junctions instead of following them to an unrelated directory.
+if (path.dirname(outputPath) !== rootPath || path.basename(outputPath) !== 'public') throw new Error('Unsafe static output path.');
+try {
+  const output = await lstat(outputPath);
+  if (output.isSymbolicLink() || !output.isDirectory() || await realpath(outputPath) !== outputPath) throw new Error('Static output must be a real directory inside the repository.');
+} catch (error) { if (error.code !== 'ENOENT') throw error; }
+await rm(outputPath, { recursive: true, force: true });
 await mkdir(destination, { recursive: true });
 // Copy only the frontend. No environment files, backend data or uploads.
 for (const folder of ['pages', 'js', 'css', 'assets']) await cp(new URL(`frontend/${folder}/`, root), new URL(folder + '/', destination), { recursive: true });

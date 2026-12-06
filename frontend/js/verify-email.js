@@ -20,17 +20,25 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // 2. Resend Code Countdown Timer
-    let timeLeft = 60;
-    const timerInterval = setInterval(() => {
-        timeLeft--;
-        if (timeLeft <= 0) {
-            timerText.style.display = 'none';
-            resendLink.style.display = 'inline';
-        } else {
-            const seconds = timeLeft < 10 ? `0${timeLeft}` : timeLeft;
-            timerText.textContent = `Resend code in 00:${seconds}`;
-        }
-    }, 1000);
+    let timerInterval;
+    function startResendCountdown() {
+        clearInterval(timerInterval);
+        let timeLeft = 60;
+        timerText.textContent = 'Resend code in 01:00';
+        timerText.style.display = 'inline';
+        resendLink.style.display = 'none';
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                timerText.style.display = 'none';
+                resendLink.style.display = 'inline';
+            } else {
+                timerText.textContent = 'Resend code in 00:' + String(timeLeft).padStart(2, '0');
+            }
+        }, 1000);
+    }
+    startResendCountdown();
 
     resendLink.addEventListener('click', async (e) => {
         e.preventDefault();
@@ -45,10 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
             await authApi.resendOtp(email);
             await PortalUI.alert('A new verification code has been sent to your email.');
 
-            // Reset timer
-            timeLeft = 60;
-            resendLink.style.display = 'none';
-            timerText.style.display = 'inline';
+            startResendCountdown();
         } catch (error) {
             await PortalUI.alert(error.message);
         }

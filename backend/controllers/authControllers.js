@@ -4,11 +4,10 @@ import { generateOTP , hashOTP } from '../utils/otp.js';
 import { sendVerificationEmail , sendPasswordResetEmail } from '../services/emailService.js'
 import { and, isNull, eq, sql } from 'drizzle-orm';
 import { generateAccessToken } from '../utils/jwt.js';
-import { createRefreshToken , findRefreshToken , rotateRefreshToken , revokeRefreshToken , revokeAllRefreshTokens } from "../services/refreshTokenService.js";
+import { createRefreshToken , findRefreshToken , rotateRefreshToken , revokeRefreshToken } from "../services/refreshTokenService.js";
 import { usersTable , refreshTokens } from '../models/schema.js';
 import { storePasswordResetOtp , verifyPasswordResetOtp , createPasswordResetSession , getPasswordResetUserId } from '../utils/passwordReset.js';
 import { storeEmailVerificationOtp , verifyEmailVerificationOtp } from '../utils/emailVerification.js';
-import redis from "../utils/redis.js";
 import { queueEmail } from '../services/recruitmentService.js';
 import { clearLoginFailures } from '../middlewares/rateLimiter.js';
 import { checkDemoAccount } from '../services/demoService.js';

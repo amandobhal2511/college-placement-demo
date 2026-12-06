@@ -1,4 +1,3 @@
-export const universityName = process.env.UNIVERSITY_NAME || 'Doon University';
 export function validateProduction() {
   if (process.env.NODE_ENV !== 'production') return;
   const demo = process.env.DEMO_MODE === 'true';

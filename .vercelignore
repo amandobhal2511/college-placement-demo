@@ -1,9 +1,16 @@
+# Local and private files must never enter a deployment upload.
 .git
-**/.env
-**/.env.*
+**/node_modules
+**/.env*
 !**/.env.example
+!**/.env.*.example
 .local-test
-test-results
+**/.pnpm-store
+**/.freebuff
+**/.vercel
+**/test-results
+**/playwright-report
+**/coverage
 backend/private
 backend/backups
 backend/catalogue.json
@@ -11,5 +18,7 @@ backend/tests
 **/*.dump
 **/*.backup
 **/*.log
-
-placement-portal.zip
+**/*.tmp
+**/*.zip
+**/.DS_Store
+**/Thumbs.db

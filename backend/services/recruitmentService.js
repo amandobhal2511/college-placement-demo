@@ -1,5 +1,5 @@
 import { eligibilityFor } from './jobService.js';
-import { and, eq, inArray, isNull } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { applications, applicationStatusHistory, auditEvents, emailOutbox, usersTable, studentProfiles, jobEligibility, interviews } from '../models/schema.js';
 import { fail } from '../utils/validation.js';

@@ -88,13 +88,6 @@ export async function rotateRefreshToken(token, tokenRecord) {
     };
 }
 
-export async function revokeAllRefreshTokens(userId) {
-    await db
-        .delete(refreshTokens)
-        .where(eq(refreshTokens.userId, userId));
-}
-
-
 export async function revokeRefreshToken(token) {
     const tokenHash = hashRefreshToken(token);
 

@@ -375,42 +375,6 @@
 
 
 /* ----------------------------------------------------------------
-   DELETE ANIMATION (assets/animations/Delete.lottie)
-   ---------------------------------------------------------------- */
-.job-delete-anim {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(255, 255, 255, 0.72);
-    z-index: 2;
-}
-
-.job-delete-anim dotlottie-wc {
-    width: 120px;
-    height: 120px;
-    display: block;
-}
-
-/* Stand-in shown if the Lottie player is unavailable (offline / blocked CDN) */
-.job-delete-fallback {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: 2px solid var(--dash-primary-soft);
-    border-top-color: var(--dash-primary);
-    animation: job-delete-spin 700ms linear infinite;
-}
-
-@keyframes job-delete-spin {
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-
-/* ----------------------------------------------------------------
    FOOTER NOTE
    ---------------------------------------------------------------- */
 .admin-foot-note {
@@ -561,10 +525,6 @@
 @media (prefers-reduced-motion: reduce) {
     .job-card:hover {
         box-shadow: var(--dash-shadow-card);
-    }
-
-    .job-delete-fallback {
-        animation: none;
     }
 
     .modal-dialog {

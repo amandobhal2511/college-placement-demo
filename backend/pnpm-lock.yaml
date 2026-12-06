@@ -246,9 +246,6 @@ importers:
       pg:
         specifier: ^8.23.1
         version: 8.23.1
-      postgres:
-        specifier: ^3.4.10
-        version: 3.4.10
     devDependencies:
       '@types/bcrypt':
         specifier: ^6.0.0
@@ -1671,7 +1668,8 @@ snapshots:
     dependencies:
       xtend: 4.0.2
 
-  postgres@3.4.10: {}
+  postgres@3.4.10:
+    optional: true
 
   proxy-addr@2.0.8:
     dependencies:

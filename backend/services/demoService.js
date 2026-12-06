@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { randomUUID } from 'node:crypto';
-import { and, eq, inArray, isNull, lt, sql } from 'drizzle-orm';
+import { and, eq, inArray, lt, sql } from 'drizzle-orm';
 import db from '../models/drizzle.js';
 import { demoWorkspaces, usersTable, departments, courses, studentProfiles, jobs, applications, applicationStatusHistory, auditEvents, emailOutbox } from '../models/schema.js';
 import { profileSnapshot } from './profileSnapshotService.js';

@@ -1,7 +1,7 @@
 import { jobScope } from '../services/dataScope.js';
 import { and, eq, lt, lte, or, sql, inArray } from 'drizzle-orm';
 import db from '../models/drizzle.js';
-import { emailOutbox, jobs, applications, interviews, savedJobs, usersTable } from '../models/schema.js';
+import { emailOutbox, jobs, applications, interviews, savedJobs } from '../models/schema.js';
 import { sendPortalMail } from '../services/mailTransport.js';
 import { audit, notifyApplicants, queueEmail, emailDate } from '../services/recruitmentService.js';
 import { removeResume } from '../services/resumeStorageService.js';

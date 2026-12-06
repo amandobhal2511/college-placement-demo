@@ -1,20 +1,27 @@
+# Dependencies and generated output
 **/node_modules/
-**/.env
-**/.env.*
-!.env.example
-!.env.demo.example
-.local-test/
-test-results/
-.pnpm-store/
-backend/private/
-.vercel/
-public/
-backend/backups/
+/public/
+**/.pnpm-store/
+**/test-results/
+**/playwright-report/
+**/coverage/
+
+# Private configuration; keep safe examples trackable (exceptions last).
+**/.env*
+!**/.env.example
+!**/.env.*.example
+
+# Local operations, uploads, backups and tool metadata
+/.local-test/
+**/.vercel/
+**/.freebuff/
+/backend/private/
+/backend/backups/
+/backend/catalogue.json
 *.dump
 *.backup
 *.log
-
-placement-portal.zip
-
-.vercel
-.env*
+*.tmp
+*.zip
+.DS_Store
+Thumbs.db

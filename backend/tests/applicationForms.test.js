@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdir, writeFile, unlink } from 'node:fs/promises';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { eq, sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { setup, applicationForm, validPdf } from './helpers.js';
 import * as s from '../models/schema.js';
 
