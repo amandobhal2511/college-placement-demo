@@ -56,7 +56,18 @@ try {
     await page.locator('#greeting').filter({ hasText: 'Welcome' }).waitFor();
     await page.waitForFunction(() => document.querySelector('#portalMessage')?.hidden === true);
   }
+  async function verifyGuestRedirects(page, target) {
+    await page.goto(base + 'index.html');
+    await page.locator('#landingTitle').waitFor();
+    await page.locator('.hero-secondary-button').click();
+    await page.waitForURL(base + target);
+    await page.waitForFunction(() => document.querySelector('#portalMessage')?.hidden === true);
+    await page.goto(base + 'signup.html');
+    await page.waitForURL(base + target);
+    await page.waitForFunction(() => document.querySelector('#portalMessage')?.hidden === true);
+  }
   await login(admin, 'admin@portal.example.test', 'admin-dashboard.html');
+  await verifyGuestRedirects(admin, 'admin-dashboard.html');
   await admin.getByRole('link', { name: 'Create job', exact: true }).last().click();
   await admin.getByLabel('Job title', { exact: true }).fill('Graduate Software Engineer');
   await admin.getByLabel('Company', { exact: true }).fill('Campus Software');
@@ -105,6 +116,8 @@ try {
   console.log('PASS: Admin configured required/optional questions and published an eligible job.');
 
   await login(student, 'portal.student@gmail.com', 'dashboard.html');
+  await verifyGuestRedirects(student, 'dashboard.html');
+  console.log('PASS: Signed-in staff and students can browse the landing page and skip login and signup.');
   await student.goto(base + 'profile.html');
   await student.getByLabel('Department', { exact: true }).selectOption({ label: 'Engineering' });
   await student.getByLabel('Course', { exact: true }).selectOption({ label: 'Computer Science' });

@@ -1,9 +1,9 @@
 window.sessionReady = (async () => {
     try {
         await window.portalConfigReady;
-        const { user } = await apiRequest('/api/me');
+        const user = await getSessionUser();
         if (user.role !== (document.body.dataset.role || 'user')) {
-            location.replace(user.role === 'admin' ? 'admin-dashboard.html' : 'dashboard.html');
+            location.replace(dashboardForRole(user.role));
             return null;
         }
         return user;

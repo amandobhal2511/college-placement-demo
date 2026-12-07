@@ -9,7 +9,9 @@ async function apiResponse(endpoint, options = {}, retry = true) {
         headers: { ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }), ...options.headers }
     }); } finally { stop(); }
     if (response.status === 401 && retry && !['/auth/login', '/auth/refresh'].includes(endpoint)) {
-        if (!refreshRequest) refreshRequest = apiRequest('/auth/refresh', { method: 'POST' }, false).finally(() => { refreshRequest = null; });
+        // Finish the rejected response before a refresh or navigation replaces it.
+        await response.text();
+        if (!refreshRequest) refreshRequest = refreshAccess().finally(() => { refreshRequest = null; });
         await refreshRequest;
         return apiResponse(endpoint, options, false);
     }
@@ -20,6 +22,25 @@ async function apiResponse(endpoint, options = {}, retry = true) {
     return response;
 }
 async function apiRequest(endpoint, options = {}, retry = true) { return (await apiResponse(endpoint, options, retry)).json(); }
+function refreshAccess() {
+    const rotate = () => apiRequest('/auth/refresh', { method: 'POST' }, false);
+    const locks = navigator.locks;
+    if (!locks) return rotate();
+    const lockName = 'placement-session-refresh';
+    return locks.request(lockName, { ifAvailable: true }, lock => {
+        if (lock) return rotate();
+        // Another tab may have updated the shared cookies while this request waited.
+        return locks.request(lockName, async () => {
+            try { await apiRequest('/api/me', {}, false); }
+            catch (error) {
+                if (error.status !== 401) throw error;
+                await rotate();
+            }
+        });
+    });
+}
+async function getSessionUser() { return (await apiRequest('/api/me')).user; }
+function dashboardForRole(role) { return role === 'admin' ? 'admin-dashboard.html' : 'dashboard.html'; }
 const post = (endpoint, body) => apiRequest(endpoint, { method: 'POST', ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
 window.portalConfigReady = apiRequest('/public/config', {}, false).then(config => {
     window.portalConfig = config;

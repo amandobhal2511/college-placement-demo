@@ -4,9 +4,10 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { setup } from './helpers.js';
 
+const frontendPort = 18085;
 process.env.NODE_ENV = 'production';
-process.env.FRONTEND_URL = 'https://portal.example.test';
-const ctx = await setup();
+process.env.FRONTEND_URL = 'http://127.0.0.1:' + frontendPort;
+const ctx = await setup({ port: frontendPort });
 let browser;
 try {
   browser = await chromium.launch({ executablePath: process.env.BROWSER_EXECUTABLE || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });

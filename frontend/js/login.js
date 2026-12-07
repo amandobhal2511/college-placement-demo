@@ -1,10 +1,5 @@
 document.addEventListener('DOMContentLoaded', async () => {
     const form = document.getElementById('loginForm');
-    form.hidden = true; form.style.display = 'none';
-    try {
-        await window.portalConfigReady;
-        form.hidden = false; form.style.display = '';
-    } catch { const error = document.createElement('p'); error.setAttribute('role', 'alert'); error.textContent = 'Unable to connect to the portal. Please reload to try again.'; form.after(error); return; }
     const password = document.getElementById('password');
     document.getElementById('togglePassword')?.addEventListener('click', event => {
         password.type = password.type === 'password' ? 'text' : 'password';
@@ -20,7 +15,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         message.textContent = 'Signing in…';
         try {
             const { user } = await authApi.login({ email: document.getElementById('email').value, password: password.value });
-            location.href = user.role === 'admin' ? 'admin-dashboard.html' : 'dashboard.html';
+            location.href = dashboardForRole(user.role);
         } catch (error) { message.textContent = error.message; }
         finally { button.disabled = false; }
     });
