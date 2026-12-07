@@ -1,34 +1,139 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Find eligible opportunities and follow your applications on the Doon University Placement Portal.">
   <title>Placement Portal | Doon University</title>
-  <link rel="stylesheet" href="../css/style.css"><link rel="stylesheet" href="../css/landing.css">
-  <link rel="stylesheet" href="../css/ui.css"><script defer src="../js/ui.js"></script>
-  <script defer src="../js/api.js"></script><script defer src="../js/landing.js"></script>
+  <link rel="icon" href="../assets/images/university-logo.jpg" type="image/jpeg">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/landing.css">
+  <script defer src="../js/landing.js"></script>
 </head>
-<body>
-<header class="navbar"><div class="container navbar-inner">
-  <a href="index.html" class="brand"><img src="../assets/images/university-logo.jpg" alt="Doon University logo" class="brand-logo"><span class="brand-name">Placement Portal</span><span class="brand-accent">Doon University</span></a>
-  <button class="mobile-nav-toggle" id="mobileNavToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navLinks"><span aria-hidden="true">&#9776;</span></button>
-  <nav class="nav-links" id="navLinks" aria-label="Main navigation"><a href="#home" class="nav-link active">Home</a><a href="#students" class="nav-link">How it works</a><a href="signup.html" class="nav-link">Create account</a><a href="login.html" class="nav-login">Login</a></nav>
-</div></header>
-<main>
-  <section id="home" class="hero"><div class="container hero-content">
-    <p class="hero-eyebrow">CAMPUS PLACEMENT PORTAL</p><h1 class="hero-title">Your next opportunity.<br>One place to begin.</h1>
-    <p class="hero-description">Explore eligible jobs, save opportunities and follow your applications from submission to the final decision.</p>
-    <div class="hero-actions"><a href="signup.html" class="hero-primary-button">Create your account</a><a href="login.html" class="hero-secondary-button">Sign in</a></div>
-    <p class="pilot-note">Personal and university email addresses are welcome. Verify your email to get started.</p>
-  </div></section>
-  <section id="students" class="success-section"><div class="container">
-    <div class="section-heading"><p class="section-eyebrow">HOW IT WORKS</p><h2>From your profile to your next role</h2><p>Keep your academic details, applications and recruitment updates together.</p></div>
-    <div class="landing-steps">
-      <article><span class="step-number">01</span><h3>Set up your profile</h3><p>Verify your email and add your department, course, graduation year and student identifiers.</p></article>
-      <article><span class="step-number">02</span><h3>Find and apply</h3><p>Search open jobs, check eligibility, save a shortlist and apply with your PDF resume and answers.</p></article>
-      <article><span class="step-number">03</span><h3>Follow your progress</h3><p>See your application history, interview details and offer decisions. Receive updates by email.</p></article>
+<body class="landing-page">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="navbar">
+  <div class="container navbar-inner">
+    <a href="index.html" class="brand">
+      <img src="../assets/images/university-logo.jpg" width="40" height="40" alt="" class="brand-logo">
+      <span class="brand-label"><span class="brand-accent">Doon University</span><span class="brand-name">Placement Portal</span></span>
+    </a>
+    <button class="mobile-nav-toggle" id="mobileNavToggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navLinks">
+      <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+    </button>
+    <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+      <a href="#home" class="nav-link active" aria-current="page">Home</a>
+      <a href="#placements" class="nav-link" id="placementNav" hidden>Placements 2025</a>
+      <a href="#students" class="nav-link">How it works</a>
+      <a href="signup.html" class="nav-link">Create account</a>
+      <a href="login.html" class="nav-login">Login</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section id="home" class="hero" aria-labelledby="landingTitle">
+    <div class="container hero-content">
+      <div class="hero-copy">
+        <h1 class="hero-title" id="landingTitle">Your next opportunity. <span>One place to begin.</span></h1>
+        <p class="hero-description">Discover jobs you’re eligible for, save opportunities and follow your applications through to a decision.</p>
+        <div class="hero-actions"><a href="signup.html" class="hero-primary-button">Create your account</a><a href="login.html" class="hero-secondary-button">Sign in</a></div>
+        <p class="pilot-note">Personal and university email addresses are welcome. Verify your email to get started.</p>
+      </div>
+      <aside class="hero-edition" id="placementEdition" aria-labelledby="editionTitle" hidden>
+        <h2 class="edition-heading" id="editionTitle"><span>Placements</span> <span id="editionYear"></span></h2>
+        <div class="edition-portraits" id="editionPortraits"></div>
+        <a class="edition-link" href="#placements">Explore the showcase <span aria-hidden="true">&#8600;</span></a>
+      </aside>
     </div>
-    <div class="landing-office"><h3>For the placement office</h3><p>Publish jobs, review applicants, schedule interviews and track offers and joining outcomes. Staff accounts are created by an authorized portal operator.</p><a href="login.html">Staff sign in &rarr;</a></div>
-  </div></section>
+  </section>
+  <section class="placements-section" id="placements" aria-labelledby="placementsTitle" hidden>
+    <div class="container">
+      <header class="showcase-heading">
+        <h2 id="placementsTitle">Student achievements</h2>
+        <p id="placementSummary">Featured placements</p>
+      </header>
+      <section class="distribution" aria-labelledby="distributionTitle" data-reveal>
+        <div class="distribution-heading">
+          <h3 id="distributionTitle">Recruiter insights</h3>
+          <p>Choose a recruiter to see its students.</p>
+        </div>
+        <div class="unit-figure" id="associationUnits" aria-hidden="true"></div>
+        <div class="distribution-legend" id="recruiterLegend" role="group" aria-label="Filter student achievements by recruiter"></div>
+      </section>
+      <section class="student-register" aria-labelledby="studentRegisterTitle">
+        <div class="register-heading"><h3 id="studentRegisterTitle">Student showcase</h3><span id="registerCount"></span></div>
+        <div id="studentRegister" class="register-rows"></div>
+        <p id="filterStatus" class="sr-only" role="status"></p>
+      </section>
+      <p class="placement-source" id="posterSource"></p>
+    </div>
+  </section>
+  <section class="department-section" id="departmentPreview" aria-labelledby="departmentTitle" hidden>
+    <div class="container">
+      <header class="department-heading">
+        <h2 id="departmentTitle">Placements by department</h2>
+        <p>Illustrative Data</p>
+      </header>
+      <div class="department-layout" data-reveal>
+        <div class="department-feature" id="departmentFeature">
+          <p class="department-name" id="departmentName"></p>
+          <p class="department-metric"><strong id="departmentCount"></strong><span>placements</span></p>
+          <p class="department-rank" id="departmentRank"></p>
+        </div>
+        <div class="department-chart">
+          <div class="department-scale" id="departmentScale" aria-hidden="true"></div>
+          <div class="department-figure" id="departmentFigure" role="group" aria-label="Explore sample placements by department"></div>
+        </div>
+      </div>
+      <p id="departmentStatus" class="sr-only" role="status"></p>
+    </div>
+  </section>
+  <section class="recruiters-section" id="recruiterShowcase" aria-labelledby="recruiterTitle" hidden>
+    <div class="container">
+      <header class="showcase-heading recruiter-heading">
+        <h2 id="recruiterTitle">Recruiter showcase</h2>
+      </header>
+      <div class="logo-wall" data-reveal>
+        <ul class="logo-shelf" id="logoShelf"></ul>
+        <button type="button" class="recruiter-toggle" id="recruiterToggle" aria-expanded="false" aria-controls="recruiterPanel">
+          <span id="recruiterToggleLabel">Explore recruiter directory</span>
+          <span class="recruiter-toggle-icon" aria-hidden="true"></span>
+        </button>
+        <div class="recruiter-panel" id="recruiterPanel" inert>
+          <ul class="logo-shelf" id="additionalLogos"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="students" class="landing-guide" aria-labelledby="guideTitle">
+    <div class="container">
+      <header class="placement-intro">
+        <h2 id="guideTitle">From your profile to your next role</h2>
+        <p>Keep your applications and recruitment updates together.</p>
+      </header>
+      <ol class="landing-steps" data-reveal>
+        <li><h3>Set up your profile</h3><p>Verify your email and add your academic details, graduation year and student identifiers.</p></li>
+        <li><h3>Find and apply</h3><p>Check eligibility, save opportunities and apply with your PDF resume and answers.</p></li>
+        <li><h3>Follow your progress</h3><p>See your application history, interview details and decisions. Get updates by email.</p></li>
+      </ol>
+      <div class="landing-office">
+        <div><h3>For the placement office</h3><p>Publish jobs, review applications and manage interviews and offers. Staff accounts are provisioned by an authorized operator.</p></div>
+        <a href="login.html">Staff sign in <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
 </main>
-<footer class="footer"><div class="container footer-content"><div class="footer-column"><h3>Placement Portal</h3><p>Doon University</p><p>Jobs, applications and recruitment updates in one place.</p></div><div class="footer-column"><h3>Get started</h3><a href="signup.html">Create a student account</a><a href="login.html">Sign in</a><a href="forgot-password.html">Recover your password</a></div></div><div class="footer-bottom"><div class="container"><p>College Job Portal</p></div></div></footer>
-</body></html>
+<footer class="footer">
+  <div class="container">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <img src="../assets/images/university-logo.jpg" width="44" height="44" alt="" loading="lazy">
+        <div><h2>Doon University</h2><p>Placement Portal &middot; Dehradun</p></div>
+      </div>
+      <nav class="footer-column" aria-label="Account links"><h2>Get started</h2><a href="signup.html">Create a student account</a><a href="login.html">Sign in</a><a href="forgot-password.html">Recover your password</a></nav>
+    </div>
+    <div class="footer-bottom"><a href="https://www.doonuniversity.ac.in/home">Official Doon University website <span aria-hidden="true">&#8599;</span></a></div>
+  </div>
+</footer>
+</body>
+</html>

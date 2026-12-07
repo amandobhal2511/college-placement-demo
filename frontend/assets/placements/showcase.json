@@ -1,0 +1,398 @@
+{
+  "placements": {
+    "year": 2025,
+    "source": "Doon University, Placements 2025 poster",
+    "editionStudentIds": [
+      "sunidhi-bijalwan",
+      "kanan-vyas",
+      "kg-sharanya"
+    ],
+    "companies": [
+      {
+        "id": "accenture",
+        "name": "Accenture"
+      },
+      {
+        "id": "amazon",
+        "name": "Amazon"
+      },
+      {
+        "id": "planetspark",
+        "name": "PlanetSpark"
+      },
+      {
+        "id": "capgemini",
+        "name": "Capgemini"
+      }
+    ],
+    "students": [
+      {
+        "id": "sunidhi-bijalwan",
+        "name": "Sunidhi Bijalwan",
+        "companyIds": [
+          "accenture"
+        ],
+        "portrait": {
+          "file": "sunidhi-bijalwan.webp",
+          "width": 128,
+          "height": 132
+        }
+      },
+      {
+        "id": "aditya-thapliyal",
+        "name": "Aditya Thapliyal",
+        "companyIds": [
+          "accenture"
+        ],
+        "portrait": {
+          "file": "aditya-thapliyal.webp",
+          "width": 130,
+          "height": 132
+        }
+      },
+      {
+        "id": "aryan-bhagwani",
+        "name": "Aryan Bhagwani",
+        "companyIds": [
+          "accenture"
+        ],
+        "portrait": {
+          "file": "aryan-bhagwani.webp",
+          "width": 126,
+          "height": 132
+        }
+      },
+      {
+        "id": "anshuman-puri",
+        "name": "Anshuman Puri",
+        "companyIds": [
+          "accenture",
+          "amazon"
+        ],
+        "portrait": {
+          "file": "anshuman-puri.webp",
+          "width": 139,
+          "height": 133
+        }
+      },
+      {
+        "id": "abhay-rawat",
+        "name": "Abhay Rawat",
+        "companyIds": [
+          "accenture"
+        ],
+        "portrait": {
+          "file": "abhay-rawat.webp",
+          "width": 135,
+          "height": 133
+        }
+      },
+      {
+        "id": "nandini-pandey",
+        "name": "Nandini Pandey",
+        "companyIds": [
+          "accenture"
+        ],
+        "portrait": {
+          "file": "nandini-pandey.webp",
+          "width": 133,
+          "height": 133
+        }
+      },
+      {
+        "id": "siddantha-khaneejai",
+        "name": "Siddantha Khaneejai",
+        "companyIds": [
+          "amazon"
+        ],
+        "portrait": {
+          "file": "siddantha-khaneejai.webp",
+          "width": 130,
+          "height": 134
+        }
+      },
+      {
+        "id": "kanan-vyas",
+        "name": "Kanan Vyas",
+        "companyIds": [
+          "amazon"
+        ],
+        "portrait": {
+          "file": "kanan-vyas.webp",
+          "width": 129,
+          "height": 135
+        }
+      },
+      {
+        "id": "md-nausherwan-khan",
+        "name": "Md Nausherwan Khan",
+        "companyIds": [
+          "amazon"
+        ],
+        "portrait": {
+          "file": "md-nausherwan-khan.webp",
+          "width": 138,
+          "height": 136
+        }
+      },
+      {
+        "id": "anish-nautiyal",
+        "name": "Anish Nautiyal",
+        "companyIds": [
+          "amazon"
+        ],
+        "portrait": {
+          "file": "anish-nautiyal.webp",
+          "width": 141,
+          "height": 133
+        }
+      },
+      {
+        "id": "shravani-thapa",
+        "name": "Shravani Thapa",
+        "companyIds": [
+          "planetspark"
+        ],
+        "portrait": {
+          "file": "shravani-thapa.webp",
+          "width": 116,
+          "height": 115
+        }
+      },
+      {
+        "id": "vamika",
+        "name": "Vamika",
+        "companyIds": [
+          "planetspark"
+        ],
+        "portrait": {
+          "file": "vamika.webp",
+          "width": 125,
+          "height": 116
+        }
+      },
+      {
+        "id": "kg-sharanya",
+        "name": "KG Sharanya",
+        "companyIds": [
+          "capgemini"
+        ],
+        "portrait": {
+          "file": "kg-sharanya.webp",
+          "width": 132,
+          "height": 116
+        }
+      }
+    ]
+  },
+  "departments": {
+    "illustrativeOnly": true,
+    "departments": [
+      {
+        "name": "Language Studies",
+        "placements": 50
+      },
+      {
+        "name": "Management",
+        "placements": 35
+      },
+      {
+        "name": "Media & Communication Studies",
+        "placements": 24
+      },
+      {
+        "name": "Psychology",
+        "placements": 18
+      },
+      {
+        "name": "Economics",
+        "placements": 15
+      },
+      {
+        "name": "Geography",
+        "placements": 12
+      },
+      {
+        "name": "English",
+        "placements": 10
+      },
+      {
+        "name": "Computer Science",
+        "placements": 2
+      }
+    ]
+  },
+  "recruiters": {
+    "purpose": "Artwork inspection only; relationship and publication require approval.",
+    "logos": [
+      {
+        "name": "Accenture",
+        "file": "logo-31.webp",
+        "width": 223,
+        "height": 129
+      },
+      {
+        "name": "Amazon",
+        "file": "logo-28.webp",
+        "width": 224,
+        "height": 74
+      },
+      {
+        "name": "Cognizant",
+        "file": "logo-24.webp",
+        "width": 228,
+        "height": 118
+      },
+      {
+        "name": "Mercer",
+        "file": "logo-11.webp",
+        "width": 276,
+        "height": 52
+      },
+      {
+        "name": "HCL",
+        "file": "logo-17.webp",
+        "width": 266,
+        "height": 48
+      },
+      {
+        "name": "Lenskart",
+        "file": "logo-13.webp",
+        "width": 160,
+        "height": 112
+      },
+      {
+        "name": "EY",
+        "file": "logo-19.webp",
+        "width": 230,
+        "height": 133
+      },
+      {
+        "name": "Reliance Industries",
+        "file": "logo-6.webp",
+        "width": 191,
+        "height": 134
+      },
+      {
+        "name": "ITC Limited",
+        "file": "logo-14.webp",
+        "width": 133,
+        "height": 139
+      },
+      {
+        "name": "Decathlon",
+        "file": "logo-21.webp",
+        "width": 272,
+        "height": 75
+      },
+      {
+        "name": "Azim Premji Foundation",
+        "file": "logo-26.webp",
+        "width": 165,
+        "height": 140
+      },
+      {
+        "name": "Sage",
+        "file": "logo-5.webp",
+        "width": 228,
+        "height": 98
+      },
+      {
+        "name": "YHills",
+        "file": "logo-1.webp",
+        "width": 251,
+        "height": 118
+      },
+      {
+        "name": "Sundaram Finance",
+        "file": "logo-4.webp",
+        "width": 269,
+        "height": 121
+      },
+      {
+        "name": "PVR",
+        "file": "logo-7.webp",
+        "width": 173,
+        "height": 119
+      },
+      {
+        "name": "Ogilvy",
+        "file": "logo-8.webp",
+        "width": 281,
+        "height": 50
+      },
+      {
+        "name": "Mondee",
+        "file": "logo-10.webp",
+        "width": 154,
+        "height": 125
+      },
+      {
+        "name": "Liquid Loop",
+        "file": "logo-12.webp",
+        "width": 138,
+        "height": 138
+      },
+      {
+        "name": "ICICI Bank",
+        "file": "logo-15.webp",
+        "width": 210,
+        "height": 86
+      },
+      {
+        "name": "HDFC Home Loans",
+        "file": "logo-16.webp",
+        "width": 212,
+        "height": 138
+      },
+      {
+        "name": "FirstCry",
+        "file": "logo-18.webp",
+        "width": 188,
+        "height": 103
+      },
+      {
+        "name": "Euromonitor International",
+        "file": "logo-20.webp",
+        "width": 217,
+        "height": 113
+      },
+      {
+        "name": "Cynotech",
+        "file": "logo-22.webp",
+        "width": 210,
+        "height": 117
+      },
+      {
+        "name": "Concentrix",
+        "file": "logo-23.webp",
+        "width": 251,
+        "height": 66
+      },
+      {
+        "name": "CARS24",
+        "file": "logo-25.webp",
+        "width": 210,
+        "height": 100
+      },
+      {
+        "name": "APN News & Media",
+        "file": "logo-27.webp",
+        "width": 120,
+        "height": 138
+      },
+      {
+        "name": "Amar Ujala",
+        "file": "logo-29.webp",
+        "width": 242,
+        "height": 104
+      },
+      {
+        "name": "Allcosa",
+        "file": "logo-30.webp",
+        "width": 260,
+        "height": 51
+      }
+    ]
+  }
+}

@@ -74,6 +74,8 @@ pnpm start
 
 In another terminal, run `pnpm --dir backend frontend` from the root and open `http://localhost:5500/pages/index.html`. The API uses port 8000. Match the hostname configured in `FRONTEND_URL`. No frontend build is needed locally.
 
+Local and production landing pages use the same static showcase in `frontend/assets/placements/showcase.json`. The department figures are illustrative. Keep original materials and artwork awaiting publication clearance outside `frontend/`.
+
 ## Build and deployment
 
 ```powershell
