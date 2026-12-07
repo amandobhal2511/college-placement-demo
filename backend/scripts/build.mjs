@@ -52,6 +52,7 @@ await rm(outputPath, { recursive: true, force: true });
 await mkdir(destination, { recursive: true });
 // Copy only the frontend. No environment files, backend data or uploads.
 for (const folder of ['pages', 'js', 'css', 'assets']) await cp(new URL(`frontend/${folder}/`, root), new URL(folder + '/', destination), { recursive: true });
+await cp(new URL('pages/index.html', destination), new URL('index.html', destination));
 async function inspect(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     if (entry.name.startsWith('.') || /\.(env|sql|dump|backup)$/i.test(entry.name)) throw new Error('Unexpected private file in static build.');

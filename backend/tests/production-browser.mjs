@@ -18,7 +18,10 @@ try {
   await page.route('https://fonts.googleapis.com/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
   const artifacts = fileURLToPath(new URL('../../test-results/', import.meta.url));
   await mkdir(artifacts, { recursive: true });
-  const response = await page.goto(ctx.origin + '/pages/index.html');
+  const response = await page.goto(ctx.origin + '/');
+  assert.equal(response.status(), 200);
+  assert.equal(response.request().redirectedFrom(), null);
+  assert.equal(page.url(), ctx.origin + '/');
   assert.match(response.headers()['content-security-policy'], /script-src 'self'/);
   await page.getByRole('heading', { name: 'Your next opportunity. One place to begin.' }).waitFor();
   await page.locator('#placements').waitFor({ state: 'visible' });
@@ -48,6 +51,7 @@ try {
   assert.equal(await page.locator('#additionalLogos img').count(), 16);
   assert.equal(await page.locator('#recruiterPanel').evaluate(panel => panel.inert), false);
   await page.getByRole('link', { name: 'Create your account', exact: true }).click();
+  await page.waitForURL(ctx.origin + '/pages/signup.html');
   await page.getByLabel('Email', { exact: true }).fill('pilot.tester@gmail.com');
   assert.equal(await page.getByLabel('Email', { exact: true }).evaluate(input => input.checkValidity()), true);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
@@ -58,7 +62,9 @@ try {
     '/assets/placements/source/placements-2025.jpg', '/assets/placements/crop-coordinates.json']) {
     assert.equal((await page.request.get(ctx.origin + asset)).status(), 404);
   }
-  await page.goto(ctx.origin + '/pages/login.html');
+  await page.goto(ctx.origin + '/');
+  await page.locator('.hero-actions').getByRole('link', { name: 'Sign in', exact: true }).click();
+  await page.waitForURL(ctx.origin + '/pages/login.html');
   await page.locator('#loginForm').waitFor({ state: 'visible' });
   assert.equal(await page.locator('.demo-banner, .demo-entrance, #resetDemo, [data-demo-role]').count(), 0);
   await page.route('**/public/config', route => route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));

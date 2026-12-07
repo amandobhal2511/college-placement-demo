@@ -53,8 +53,9 @@ app.use(requestEmailDelivery);
 app.use(authRouter);
 app.use('/api', portalRouter);
 if (process.env.NODE_ENV === 'production') {
-    app.use(express.static(fileURLToPath(new URL('../frontend/', import.meta.url)), { index: false }));
-    app.get('/', (req, res) => res.redirect('/pages/login.html'));
+    const frontend = fileURLToPath(new URL('../frontend/', import.meta.url));
+    app.use(express.static(frontend, { index: false }));
+    app.get('/', (_req, res) => res.sendFile('pages/index.html', { root: frontend }));
 }
 
 app.use(errorHandler);
