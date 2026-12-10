@@ -45,13 +45,16 @@ try {
     page.on('requestfailed', request => { if (/localhost|127\.0\.0\.1/.test(request.url())) errors.push(`${request.method()} ${new URL(request.url()).pathname}: ${request.failure()?.errorText}`); });
   }
   const base = `http://localhost:${frontendPort}/pages/`;
-  async function login(page, email, target) {
-    await page.goto(base + 'login.html');
+  async function submitLogin(page, email) {
     await page.locator('#email').fill(email);
     assert.equal(await page.locator('.demo-banner, .demo-entrance, #resetDemo, [data-demo-role]').count(), 0);
     assert.equal(await page.locator('#loginForm').isVisible(), true);
     await page.locator('#password').fill(password);
     await page.locator('#loginForm [type=submit]').click();
+  }
+  async function login(page, email, target) {
+    await page.goto(base + 'login.html');
+    await submitLogin(page, email);
     await page.waitForURL('**/' + target);
     await page.locator('#greeting').filter({ hasText: 'Welcome' }).waitFor();
     await page.waitForFunction(() => document.querySelector('#portalMessage')?.hidden === true);
@@ -86,6 +89,7 @@ try {
   await admin.getByRole('button', { name: 'Add eligibility group' }).click();
   await admin.getByLabel('Department', { exact: true }).selectOption({ label: 'Engineering' });
   await admin.getByLabel('Course', { exact: true }).selectOption({ label: 'Computer Science' });
+  await admin.getByLabel('Specialization (optional)', { exact: true }).selectOption({ label: 'Artificial Intelligence' });
   await admin.getByRole('button', { name: 'Add question', exact: true }).click();
   await admin.getByLabel('Question label', { exact: true }).fill('What is your main skill?');
   await admin.getByLabel('Required question', { exact: true }).check();
@@ -107,6 +111,9 @@ try {
   await admin.getByRole('button', { name: 'Save draft', exact: true }).click();
   await admin.waitForURL(/job-editor\.html\?id=/);
   const jobId = new URL(admin.url()).searchParams.get('id');
+  const sharedLink = base + 'job.html?id=' + jobId;
+  const jobLogin = base + 'login.html?job=' + jobId;
+  assert.equal(await admin.getByRole('button', { name: 'Copy Job Link' }).isVisible(), false);
   await admin.getByRole('button', { name: 'Preview job', exact: true }).click();
   await admin.getByRole('dialog').getByText(/Matching students:/).waitFor();
   await admin.getByRole('dialog').getByRole('button', { name: 'Done', exact: true }).click();
@@ -114,8 +121,33 @@ try {
   await admin.getByRole('dialog', { name: 'Publish opportunity' }).getByRole('button', { name: 'Publish job', exact: true }).click();
   await admin.getByRole('button', { name: 'Close job', exact: true }).waitFor();
   console.log('PASS: Admin configured required/optional questions and published an eligible job.');
+  await adminContext.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(base).origin });
+  await admin.getByRole('button', { name: 'Copy Job Link' }).click();
+  await admin.getByText('Job link copied.', { exact: true }).waitFor();
+  assert.equal(await admin.evaluate(() => navigator.clipboard.readText()), sharedLink);
+  const whatsapp = new URL(await admin.getByRole('link', { name: 'Share on WhatsApp' }).getAttribute('href'));
+  assert.equal(whatsapp.origin, 'https://wa.me');
+  const sharedText = whatsapp.searchParams.get('text');
+  assert.match(sharedText, /Company: Campus Software/);
+  assert.match(sharedText, /Role: Graduate Software Engineer/);
+  assert.ok(sharedText.includes('Eligibility: Engineering — Computer Science — Artificial Intelligence'));
+  assert.ok(sharedText.includes('Eligible graduation years: ' + (new Date().getUTCFullYear() + 1)));
+  assert.match(sharedText, /Application deadline: .*05:00 pm IST/);
+  assert.ok(sharedText.endsWith(sharedLink));
+  await admin.getByLabel('Specialization (optional)', { exact: true }).selectOption('');
+  await admin.getByLabel('Eligible graduation years (comma separated)', { exact: true }).fill('');
+  await admin.getByRole('button', { name: 'Copy Job Link' }).click();
+  assert.equal(new URL(await admin.getByRole('link', { name: 'Share on WhatsApp' }).getAttribute('href')).searchParams.get('text'), sharedText);
 
-  await login(student, 'portal.student@gmail.com', 'dashboard.html');
+  await student.goto(sharedLink);
+  await student.waitForURL(jobLogin);
+  await submitLogin(student, 'portal.student@gmail.com');
+  await student.waitForURL(sharedLink);
+  await student.locator('#eligibilityReason').getByText(/Complete your profile/).waitFor();
+  assert.equal(await student.getByRole('button', { name: 'Apply Now' }).isDisabled(), true);
+  await student.goto(sharedLink);
+  await student.locator('#eligibilityReason').getByText(/Complete your profile/).waitFor();
+  console.log('PASS: Published job links copy and prefill WhatsApp; login returns to the shared job and eligibility still applies.');
   await verifyGuestRedirects(student, 'dashboard.html');
   console.log('PASS: Signed-in staff and students can browse the landing page and skip login and signup.');
   await student.goto(base + 'profile.html');
@@ -492,7 +524,10 @@ try {
   console.log('PASS: Rejected status locked, reasoned reopening, private notes, AM/PM interviews, offer acceptance, joining, completion and archive.');
 
   const signup = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  await signup.goto(base + 'signup.html');
+  await signup.goto(sharedLink);
+  await signup.waitForURL(jobLogin);
+  await signup.getByRole('link', { name: 'Sign up', exact: true }).click();
+  await signup.waitForURL(base + 'signup.html?job=' + jobId);
   await signup.locator('#fullName').fill('New University Student');
   await signup.locator('#email').fill('not-an-email');
   assert.equal(await signup.locator('#email').evaluate(el => el.checkValidity()), false);
@@ -509,7 +544,7 @@ try {
   await registered.getByText('Registration successful! Please verify your email.', { exact: true }).waitFor();
   await signup.screenshot({ path: artifacts + '/signup-success-mobile.png', fullPage: true });
   await registered.getByRole('button', { name: 'OK', exact: true }).click();
-  await signup.waitForURL('**/verify-email.html');
+  await signup.waitForURL(base + 'verify-email.html?job=' + jobId);
   const [newStudent] = await ctx.db.select().from(s.usersTable).where(eq(s.usersTable.email, 'portal.feedback+signup@gmail.com'));
   const { storeEmailVerificationOtp } = await import('../utils/emailVerification.js');
   await storeEmailVerificationOtp(newStudent.id, await bcrypt.hash('654321', 10));
@@ -517,11 +552,14 @@ try {
   await signup.locator('#verifyForm button[type=submit]').click();
   await signup.getByRole('dialog').getByText('Email verified successfully! You can now log in.', { exact: true }).waitFor();
   await signup.getByRole('dialog').getByRole('button', { name: 'OK', exact: true }).click();
-  await signup.waitForURL('**/login.html');
-  await login(signup, 'portal.feedback+signup@gmail.com', 'dashboard.html');
+  await signup.waitForURL(jobLogin);
+  await submitLogin(signup, 'portal.feedback+signup@gmail.com');
+  await signup.waitForURL(sharedLink);
+  await signup.locator('#eligibilityReason').getByText(/Complete your profile/).waitFor();
+  await signup.goto(base + 'dashboard.html');
   await signup.getByRole('link', { name: 'Complete profile', exact: true }).first().waitFor();
   await signup.close();
-  console.log('PASS: Personal-email signup, OTP verification, real login with captured mail, visible loading spinner and styled success dialog.');
+  console.log('PASS: Shared job survives signup, OTP verification and login with captured mail and existing loading and success UI.');
   assert.deepEqual(errors, [], 'Unexpected browser errors or failed local network requests');
   console.log('PASS: Mobile layouts, legacy application/history, incomplete-profile guidance, console and local API/network checks.');
 } catch (error) {

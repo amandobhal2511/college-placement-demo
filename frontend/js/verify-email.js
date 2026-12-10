@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const otpFields = document.querySelectorAll('.otp-field');
     const timerText = document.getElementById('timerText');
     const resendLink = document.getElementById('resendLink');
+    for (const link of document.querySelectorAll('.login-footer a')) link.setAttribute('href', authPageWithJob('login.html'));
 
     // 1. OTP Input Behavior (Auto-focus and Backspace)
     otpFields.forEach((field, index) => {
@@ -69,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!email) {
                 await PortalUI.alert('No signup email found. Please sign up again.');
-                window.location.href = 'signup.html';
+                window.location.href = authPageWithJob('signup.html');
                 return;
             }
 
@@ -80,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (response.success) {
                         await PortalUI.alert('Email verified successfully! You can now log in.');
                         localStorage.removeItem('signupEmail');
-                        window.location.href = 'login.html';
+                        window.location.href = authPageWithJob('login.html');
                     }
                 } catch (error) {
                     await PortalUI.alert(error.message);

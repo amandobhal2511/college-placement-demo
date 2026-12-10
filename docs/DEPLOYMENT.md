@@ -119,6 +119,10 @@ No workspace expiry or reset cleanup remains. Do not clear `demo_workspace_id` o
 
 ## Authentication and email operations
 
+Job sharing uses the current frontend URL. Copy and WhatsApp actions are available for published jobs with a future deadline. The WhatsApp link prefills the company, role, saved academic eligibility, IST deadline and job URL for the coordinator to send. Links copied on localhost are for local testing. For a placement group, share from the deployed portal.
+
+A signed-out visitor to a job page carries only a validated UUID as the job query parameter through login, signup and email verification. On student sign-in, the browser builds the job URL from its own origin. Admin sign-in keeps its normal dashboard destination. The API still enforces job visibility, eligibility and deadlines.
+
 Email OTPs are hashed and compared before atomic Redis consumption. Reset sessions use hashed keys and atomic consumption; account versions prevent stale competing resets. Password reset/logout-all increment that version and revoke refresh sessions transactionally. Access checks reload account state. Refresh tokens are hashed and rotated. Cookies remain HttpOnly, Secure in production and SameSite=Lax; credentialed mutations require a trusted origin. Login limits apply per account and IP; success clears the account failure budget.
 
 OTP/recovery sends are awaited. Successful qualifying Vercel requests, including verification, await up to **two** outbox messages. Sends have a 12-second deadline. Failed delivery leaves the business change committed and queues backoff; six failed attempts mark a message failed. Daily quota exhaustion defers queued mail without exhausting retry attempts. SMTP acceptance does not establish inbox receipt.

@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         await PortalUI.alert(response.email_sent === false ? 'Your account was created, but the verification email could not be sent. On the next screen, use Resend code to try again.' : 'Registration successful! Please verify your email.');
                         // Store email in localStorage for the verification page
                         localStorage.setItem('signupEmail', email);
-                        window.location.href = 'verify-email.html';
+                        window.location.href = authPageWithJob('verify-email.html');
                     }
                 } catch (error) {
                     await PortalUI.alert(error.message);

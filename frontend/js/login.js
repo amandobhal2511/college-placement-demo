@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         message.textContent = 'Signing in…';
         try {
             const { user } = await authApi.login({ email: document.getElementById('email').value, password: password.value });
-            location.href = dashboardForRole(user.role);
+            location.href = destinationAfterAuth(user.role);
         } catch (error) { message.textContent = error.message; }
         finally { button.disabled = false; }
     });

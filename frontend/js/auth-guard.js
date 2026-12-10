@@ -8,7 +8,11 @@ window.sessionReady = (async () => {
         }
         return user;
     } catch (error) {
-        if (error.status === 401) { location.replace('login.html'); return null; }
+        if (error.status === 401) {
+            const jobId = location.pathname.endsWith('/job.html') ? requestedJobId('id') : null;
+            location.replace(authPageWithJob('login.html', jobId));
+            return null;
+        }
         throw error;
     }
 })();

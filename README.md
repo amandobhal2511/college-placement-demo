@@ -10,6 +10,7 @@ The project is being evaluated for potential university adoption. It has **not**
 - Academic profiles with roll number, student ID and graduation year; optional links and new-opportunity email preferences.
 - Job search and eligibility using academic groups and eligible graduation years; saved jobs and application drafts.
 - Job creation, preview, publication, closing, cancellation, completion, archiving and duplication.
+- Staff can copy an open job's link or share it through WhatsApp. The portal carries the destination through login, signup and email verification so students return to the job after sign-in.
 - Validated PDF applications, configurable application questions, immutable submission snapshots and application history.
 - Staff applicant filtering/review, CSV export, private notes, interviews with AM/PM entry and IST display, offers and joining outcomes.
 - Email verification/recovery and queued welcome, application, recruitment and reminder messages.

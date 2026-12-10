@@ -41,6 +41,22 @@ function refreshAccess() {
 }
 async function getSessionUser() { return (await apiRequest('/api/me')).user; }
 function dashboardForRole(role) { return role === 'admin' ? 'admin-dashboard.html' : 'dashboard.html'; }
+function requestedJobId(parameter = 'job') {
+    const values = new URLSearchParams(location.search).getAll(parameter);
+    return values.length === 1 && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(values[0]) ? values[0] : null;
+}
+function jobPageUrl(jobId) {
+    const url = new URL('job.html', location.href);
+    url.searchParams.set('id', jobId);
+    return url;
+}
+function authPageWithJob(page, jobId = requestedJobId()) {
+    return jobId ? page + '?job=' + jobId : page;
+}
+function destinationAfterAuth(role) {
+    const jobId = requestedJobId();
+    return role === 'user' && jobId ? jobPageUrl(jobId).href : dashboardForRole(role);
+}
 const post = (endpoint, body) => apiRequest(endpoint, { method: 'POST', ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
 window.portalConfigReady = apiRequest('/public/config', {}, false).then(config => {
     window.portalConfig = config;

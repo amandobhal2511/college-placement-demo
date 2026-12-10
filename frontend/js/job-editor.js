@@ -14,6 +14,50 @@ portalPage(async () => {
     ${id ? '<section class="portal-card">' + field('change_reason', 'Reason for edits (required once students have applied)', 'text', '', false, 'maxlength="2000"') + '<p class="portal-meta">This explanation is sent to existing applicants. Their original submissions stay unchanged.</p></section>' : ''}
     <div class="portal-actions editor-savebar"><span id="saveState" class="portal-meta">${id ? 'Edit the details, then save your changes.' : 'Save a draft first. You can publish it after reviewing.'}</span><button class="portal-button" type="submit">${id ? 'Save changes' : 'Save draft'}</button><a class="portal-button secondary" href="admin-dashboard.html">Cancel</a></div>`;
     let dirty = false;
+    let savedAcademicNames;
+    function readAcademicNames() {
+        return new Map([...$('#criteria').querySelectorAll('option')].filter(option => option.value).map(option => [option.value, option.textContent]));
+    }
+    function sharingEligibility() {
+        const groups = job.eligibility.map(({ department_id, course_id, specialization_id }) =>
+            [department_id, course_id, specialization_id].filter(Boolean));
+        let lines = ['Eligibility: All departments and courses'];
+        if (groups.length && groups.every(group => group.length)) {
+            if (groups.some(group => group.some(id => !savedAcademicNames.has(id)))) {
+                lines = ['Eligibility: See the job page for the full academic criteria'];
+            } else {
+                const labels = [...new Set(groups.map(group => group.map(id => savedAcademicNames.get(id)).join(' — ')))];
+                lines = labels.length === 1 ? ['Eligibility: ' + labels[0]] :
+                    ['Eligibility (match one academic group):', ...labels.map(label => '• ' + label)];
+            }
+        }
+        const years = job.details?.graduation_years;
+        if (years?.length) lines.push('Eligible graduation years: ' + years.join(', '));
+        return lines;
+    }
+    function updateSharing() {
+        const copy = $('#copyJobLink');
+        if (!copy) return false;
+        const share = $('#shareJobOnWhatsApp');
+        const open = job.status === 'published' && Date.parse(job.application_deadline) > Date.now();
+        copy.hidden = share.hidden = !open;
+        if (!open) {
+            share.removeAttribute('href');
+            return false;
+        }
+        const text = [
+            'Placement opportunity',
+            'Company: ' + job.company_name,
+            'Role: ' + job.title,
+            ...sharingEligibility(),
+            'Application deadline: ' + dateText(job.application_deadline),
+            'View the job and apply: ' + jobPageUrl(job.id).href,
+        ].join('\n');
+        const url = new URL('https://wa.me/');
+        url.searchParams.set('text', text);
+        share.href = url.href;
+        return true;
+    }
     function markDirty() { dirty = true; $('#saveState').textContent = 'You have unsaved changes.'; }
     form.addEventListener('input', markDirty);
     function collectBody() {
@@ -43,6 +87,7 @@ portalPage(async () => {
         await academicFields(row.querySelector('.portal-academics'), initial, false);
     }
     for (const row of job.eligibility) await addCriterion(row);
+    savedAcademicNames = readAcademicNames();
     $('#addCriterion').addEventListener('click', event => busy(event.currentTarget, () => { markDirty(); return addCriterion(); }));
     function addQuestion(question = { label: '', type: 'short_text', required: false }) {
         const row = document.createElement('div'); row.className = 'portal-question';
@@ -61,16 +106,36 @@ portalPage(async () => {
             body.eligibility = [...document.querySelectorAll('#criteria .portal-academics')].map(academicValues);
             const questionRows = [...document.querySelectorAll('#questionEditor .portal-question')];
             body.application_questions = questionRows.map(row => ({ ...(row.dataset.id ? { id: row.dataset.id } : {}), label: row.querySelector('[name=question_label]').value, type: row.querySelector('[name=question_type]').value, required: row.querySelector('[name=question_required]').checked }));
+            const academicNames = readAcademicNames();
             const result = await apiRequest('/api/admin/jobs' + (id ? '/' + id : ''), { method: id ? 'PUT' : 'POST', body: JSON.stringify(body) });
             if (!id) { location.href = 'job-editor.html?id=' + result.job.id + '&notice=draft-saved'; return; }
             Object.assign(job, result.job);
+            savedAcademicNames = academicNames;
+            updateSharing();
             dirty = false; $('#saveState').textContent = 'All changes saved.';
             questionRows.forEach((row, index) => row.dataset.id = result.job.application_questions[index].id);
             message('Job changes saved.');
         });
     });
     if (id) {
-        $('#jobActions').innerHTML = `<div class="portal-row"><h2>Job actions</h2>${statusBadge(job.effective_status || job.status)}</div><div class="portal-actions">${job.status !== 'published' ? '<button id="publishJob" class="portal-button">Publish job</button>' : '<button id="closeJob" class="portal-button secondary">Close job</button>'}<a class="portal-button secondary" href="applicants.html?id=${id}">Review applicants</a><button id="deleteJob" class="portal-button danger">Delete job</button></div><p class="portal-meta">Save your edits before publishing. Jobs with applications can be closed, but cannot be deleted.</p>`;
+        $('#jobActions').innerHTML = `<div class="portal-row"><h2>Job actions</h2>${statusBadge(job.effective_status || job.status)}</div><div class="portal-actions">${job.status !== 'published' ? '<button id="publishJob" class="portal-button">Publish job</button>' : '<button id="closeJob" class="portal-button secondary">Close job</button>'}<a class="portal-button secondary" href="applicants.html?id=${id}">Review applicants</a><button id="copyJobLink" type="button" class="portal-button secondary" hidden>Copy Job Link</button><a id="shareJobOnWhatsApp" class="portal-button secondary" target="_blank" rel="noopener noreferrer" hidden>Share on WhatsApp</a><button id="deleteJob" class="portal-button danger">Delete job</button></div><p class="portal-meta">Save your edits before publishing. Jobs with applications can be closed, but cannot be deleted.</p>`;
+        updateSharing();
+        $('#copyJobLink').addEventListener('click', event => busy(event.currentTarget, async () => {
+            if (!updateSharing()) return message('Only jobs accepting applications can be shared.', true);
+            const url = jobPageUrl(job.id).href;
+            try {
+                await navigator.clipboard.writeText(url);
+                message('Job link copied.');
+            } catch {
+                await PortalUI.alert('Copy this job link manually:\n' + url);
+            }
+        }));
+        $('#shareJobOnWhatsApp').addEventListener('click', event => {
+            if (!updateSharing()) {
+                event.preventDefault();
+                message('Only jobs accepting applications can be shared.', true);
+            }
+        });
         async function closeJob() {
             if (!await PortalUI.confirm({ title: 'Close applications', message: 'Students will no longer be able to apply. Applications and history will be kept.', confirmText: 'Close Job' })) return;
             await apiRequest(`/api/admin/jobs/${id}/close`, { method: 'POST' });

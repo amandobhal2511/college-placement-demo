@@ -1,6 +1,8 @@
 (() => {
     const card = document.querySelector('.login-card');
     const form = card.querySelector('form');
+    const accountLink = card.querySelector('.login-footer a');
+    accountLink.setAttribute('href', authPageWithJob(accountLink.getAttribute('href')));
     const connectionError = document.createElement('p');
     connectionError.setAttribute('role', 'alert');
     connectionError.textContent = 'Unable to connect to the portal. Please reload to try again.';
@@ -14,7 +16,7 @@
                 throw error;
             });
             if (user) {
-                location.replace(dashboardForRole(user.role));
+                location.replace(destinationAfterAuth(user.role));
                 return;
             }
             connectionError.replaceWith(form);
