@@ -4,6 +4,18 @@ A placement workflow application with a static browser frontend and an Express A
 
 The project is being evaluated for potential university adoption. It has **not** been officially adopted or approved. The current Vercel configuration supports demonstration and evaluation with simulated resume storage; official use requires the operational decisions below.
 
+## Developer knowledge base
+
+| Start with | What it covers |
+| --- | --- |
+| [Architecture](docs/ARCHITECTURE.md) and [diagram index](docs/diagrams/README.md) | System boundaries, request flows, security, deployment and technology dependencies |
+| [Developer guide](docs/DEVELOPER_GUIDE.md) and [codebase map](docs/CODEBASE_MAP.md) | Setup, testing, debugging, and where to find and trace a feature |
+| [Feature flows](docs/FEATURE_FLOWS.md) and [API reference](docs/API_REFERENCE.md) | How student, staff and background actions work and what endpoints return |
+| [Database](docs/DATABASE.md) and [security](docs/SECURITY.md) | Table relationships, history, permissions, authentication and data handling |
+| [Deployment](docs/DEPLOYMENT.md) | Local services, current Vercel configuration, backups, releases and future university hosting |
+| [Change impact](docs/CHANGE_IMPACT.md) and [roadmap](docs/ROADMAP.md) | What to review when changing a feature and which university requirements are pending |
+| [Project instructions](AGENTS.md#documentation-maintenance) | Development constraints and the documentation maintenance checklist |
+
 ## Implemented functionality
 
 - Generic-email registration, six-digit email OTP verification, login, password recovery, rotating refresh sessions, logout and logout-all. Staff accounts are provisioned by an operator.
@@ -73,7 +85,7 @@ pnpm migrate
 pnpm start
 ```
 
-In another terminal, run `pnpm --dir backend frontend` from the root and open `http://localhost:5500/pages/index.html`. The API uses port 8000. Match the hostname configured in `FRONTEND_URL`. No frontend build is needed locally.
+In another terminal, run `pnpm --dir backend frontend` from the root and open `http://localhost:5500/`. The API uses port 8000. Match the hostname configured in `FRONTEND_URL`. No frontend build is needed locally.
 
 Local and production landing pages use the same static showcase in `frontend/assets/placements/showcase.json`. The department figures are illustrative. Keep original materials and artwork awaiting publication clearance outside `frontend/`.
 

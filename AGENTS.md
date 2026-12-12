@@ -8,6 +8,13 @@
 - Use camelCase JavaScript, snake_case database identifiers, UUID keys and explicit constraints. Preserve foreign-key delete behavior.
 - Read [README.md](README.md) for current scope and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for setup and operations. Do not document proposed features as implemented.
 
+## Documentation maintenance
+
+- Before a significant change, read the [knowledge base](README.md#developer-knowledge-base) and the matching [feature flow](docs/FEATURE_FLOWS.md) and [impact guide](docs/CHANGE_IMPACT.md). Identify affected components and dependencies before editing.
+- When adding, changing, replacing or removing functionality, review the affected architecture, [diagrams](docs/diagrams/README.md), file map, API contracts, schema, dependency explanations, security controls, deployment instructions, workflows, tests and roadmap. Update the affected references in the same change and remove stale material.
+- Keep current behavior, legacy records and proposed work clearly identified. Track configuration names and commands using safe examples. Exclude credentials and private data.
+- Verify changed links and Mermaid diagrams where practical, and review the docs against the resulting code and tests. Report which references changed and any checks left unverified. Small edits only need documentation changes where the documented behavior changes. A significant architecture or behavior change is complete when its documentation has been reviewed and brought up to date.
+
 ## Git workflow
 
 - `main` is production; `development` is integration. Work on the user-designated feature/cleanup branch.

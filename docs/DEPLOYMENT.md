@@ -47,13 +47,15 @@ Without catalogue entries, students cannot complete required profile selections.
 
 Supply `ADMIN_EMAIL`, `ADMIN_NAME`, `ADMIN_PASSWORD` and `ADMIN_SCOPE` securely in the operator environment, then run `pnpm provision:admin`. Passwords must be at least 12 characters and at most 72 bytes. Scope defaults to `assigned`; `all` is a placement manager. Provisioning refuses to overwrite an existing account. Never put staff passwords in Git or Vercel runtime settings.
 
-Run `pnpm start` and, in another backend terminal, `pnpm frontend`. Open `http://localhost:5500/pages/index.html`; the API uses port 8000. Match `FRONTEND_URL` exactly, including hostname. Local development needs no frontend build because the fictional sample PDF is included.
+Run `pnpm start` and, in another backend terminal, `pnpm frontend`. Open `http://localhost:5500/`. The API defaults to port 8000. The included frontend server serves the `frontend/` directory, maps root to the landing page and leaves the separate API connection to the browser and API CORS configuration. No frontend build is needed because the fictional sample PDF is included. VS Code Live Server or another generic static server may choose a different root, port or origin. Use the included launcher for a repeatable setup.
+
+Match `FRONTEND_URL` exactly, including hostname and port. The browser derives the local API hostname from the page, so use one hostname consistently instead of alternating between `localhost` and `127.0.0.1`. If authentication fails, first verify both servers and the API's `/health`, then check the browser Network panel for the actual origin, CSP/CORS errors and status codes. Check local PostgreSQL and Redis service status separately because liveness does not probe either. A Redis 503 is retriable after the service recovers. Use captured email in development and consult its test-only output. See [developer debugging](DEVELOPER_GUIDE.md#testing-and-debugging).
 
 Signup accepts valid email addresses from any provider. New-job email requires a verified email, complete eligible profile (including graduation year) and opportunity-email opt-in. Application-specific messages are independent of that preference.
 
 ## Vercel architecture and configuration
 
-The existing source repository is [college-placement-demo](https://github.com/amandobhal2511/college-placement-demo); its evaluation origin is `https://college-placement-demo.vercel.app`. Confirm the connected repository, active deployment and environment scopes in the Vercel dashboard before release.
+The existing source repository is [college-placement-demo](https://github.com/amandobhal2511/college-placement-demo); its evaluation origin is `https://college-placement-demo.vercel.app`. The configuration below is the repository contract. Before release, verify in the Vercel dashboard which commit and branch back the domain, the project preset and build settings, Production and Preview environment scope, scheduled cron, and the previous verified deployment. The repository cannot confirm the current dashboard values.
 
 | Component | Responsibility |
 | --- | --- |
@@ -140,6 +142,21 @@ Run `backend/server/server.js` behind one HTTPS origin serving frontend/API. Con
 For consistent backups, stop every API/worker process, set `BACKUP_OFFLINE_CONFIRMED=true`, then run `pnpm backup` from backend. `BACKUP_DIR` may override the destination and `PG_DUMP_PATH` may identify PostgreSQL client tools. Keep the database dump, resume directory and complete manifest together in encrypted, access-controlled storage. Restore into a clean database before restarting and verify records and documents.
 
 Automatic archiving/retention review defaults to disabled. Removing documents or changing retention requires explicit authorized policy. Staff provisioning remains operator-only.
+
+## Proposed university-owned hosting
+
+The repository supports a traditional Node host. This layout is a candidate for university infrastructure and requires validation with university IT.
+
+| Layer | Candidate operating arrangement |
+| --- | --- |
+| HTTPS and application | Run the application on a managed university Linux host. Use university DNS and terminate HTTPS at a reverse proxy such as Nginx. Serve frontend and API on one origin. Build with the locked dependencies and supervise the Node 22 process under a dedicated unprivileged service account. Configure trusted proxy hops for the actual forwarding chain. |
+| Database and Redis | Restrict both to a private network or loopback. Use service credentials, verified TLS for remote hosts and separate development, test and production instances. Confirm backup, restore, monitoring and maintenance ownership. |
+| Resume files | Use a durable, access-controlled private volume outside the web root. Size storage and backup together. Review retention and recovery before disabling simulation. |
+| Email and background work | Configure university-approved SMTP, delivery monitoring and quotas. Use the traditional host's in-process workers and assign ownership for alerts and retries. Review scheduling and concurrency before running multiple instances. |
+| Source and release | Use a private university-approved repository and least-privilege deploy access. A reviewed CI job or a controlled manual release over SSH can build and distribute the same pinned source. Keep secrets outside source and release artifacts. Identify the DB and application rollback procedures before rollout. |
+| Operations | Agree on access approval, patching, monitoring, incident response and restore drills. Record recovery targets and rehearse local, staging and production verification separately. |
+
+Reuse the existing Node entry, Express routes, static frontend, storage adapter, migration and backup commands, and scheduled workers. The new work is primarily host provisioning, private service connectivity, proxy, service supervision, and operating policy. Validate any changes to worker execution or storage integration separately. See the [traditional hosting diagram](diagrams/OPERATIONS.md#proposed-university-owned-deployment) and [adoption requirements](ROADMAP.md).
 
 ## Production catalogue and backup
 
